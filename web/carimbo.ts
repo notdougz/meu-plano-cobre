@@ -33,14 +33,16 @@ function no<K extends keyof SVGElementTagNameMap>(nome: K, atributos: Record<str
 
 let batidas = 0;
 
-/** quanto a palavra ocupa em corpo 100, para ela encher a moldura sem passar dela */
-function largura(texto: string): number {
-  const c = document.createElement("canvas").getContext("2d")!;
-  c.font = "900 extra-condensed 100px Archivo, 'Arial Narrow', sans-serif";
-  // navegador que não estreita a letra no canvas mede largo demais, então desconta
-  const estreita = "fontStretch" in c ? 1 : 0.62;
-  if (estreita === 1) c.fontStretch = "extra-condensed";
-  return c.measureText(texto).width * estreita;
+/** A palavra enche a moldura sem passar dela. Só dá para medir depois que o texto está na página. */
+function ajustar(svg: SVGSVGElement): void {
+  const palavra = svg.querySelector<SVGTextElement>(".palavra-do-carimbo")!;
+  const agora = Number(palavra.getAttribute("font-size"));
+  const largura = palavra.getComputedTextLength();
+  if (!largura) return;
+  const curta = palavra.dataset.curta === "sim";
+  const corpo = Math.min(curta ? 62 : 80, (agora * 264) / largura);
+  palavra.setAttribute("font-size", corpo.toFixed(1));
+  palavra.setAttribute("y", (curta ? 66 : 56 + corpo * 0.36).toFixed(1));
 }
 
 /** A marca de tinta. `semente` muda onde a borracha não pegou. */
@@ -48,14 +50,14 @@ export function marca(carimbo: string, linhaDeBaixo: string, semente: number): S
   const id = `tinta-${++batidas}`;
   const cor = TINTAS[tintaDe(carimbo)];
   const [grande, pequena] = carimbo.includes(", ") ? (carimbo.split(", ") as [string, string]) : [carimbo, ""];
-  const corpo = Math.min(pequena ? 62 : 80, 264 / (largura(grande) / 100));
+  const principal: Record<string, string | number> = { class: "palavra-do-carimbo", "data-curta": pequena ? "sim" : "nao" };
   const filtro = no("filter", { id, x: "-6%", y: "-14%", width: "112%", height: "128%", "color-interpolation-filters": "sRGB" }, [
     no("feTurbulence", { type: "fractalNoise", baseFrequency: "0.035 0.05", numOctaves: 2, seed: semente, result: "mancha" }),
     no("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: 2, seed: semente + 7, result: "grao" }),
     // borda mordida
     no("feDisplacementMap", { in: "SourceGraphic", in2: "grao", scale: 2.6, xChannelSelector: "R", yChannelSelector: "G", result: "roida" }),
     // onde a borracha não encostou direito
-    no("feColorMatrix", { in: "mancha", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -1.75", result: "pressao" }),
+    no("feColorMatrix", { in: "mancha", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 0 0 -1.22", result: "pressao" }),
     no("feColorMatrix", { in: "grao", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 5 0 0 -1.1", result: "poros" }),
     no("feComposite", { in: "roida", in2: "pressao", operator: "in", result: "a" }),
     no("feComposite", { in: "a", in2: "poros", operator: "in" }),
@@ -64,8 +66,8 @@ export function marca(carimbo: string, linhaDeBaixo: string, semente: number): S
     no("text", { x: 160, y, "text-anchor": "middle", "font-size": tamanho, "font-weight": peso, fill: cor, ...extra }, [conteudo]);
 
   const conteudo = pequena
-    ? [texto(grande, 66, corpo, 900), no("rect", { x: 52, y: 75, width: 216, height: 25, rx: 3, fill: cor }), texto(pequena, 94.5, 21, 800, { fill: "#fff", "letter-spacing": "0.08em" })]
-    : [texto(grande, 56 + corpo * 0.36, corpo, 900)];
+    ? [texto(grande, 66, 62, 900, principal), no("rect", { x: 52, y: 75, width: 216, height: 25, rx: 3, fill: cor }), texto(pequena, 94.5, 21, 800, { fill: "#fff", "letter-spacing": "0.08em" })]
+    : [texto(grande, 78, 60, 900, principal)];
   // o vazado do "com regra" tem que ser papel, não tinta branca
   const mascara = no("mask", { id: `${id}-m` }, [
     no("rect", { x: -20, y: -20, width: 360, height: 180, fill: "#fff" }),
@@ -135,8 +137,11 @@ export function bater(area: HTMLElement, papel: HTMLElement, carimbo: string, li
   const tinta = document.createElement("div");
   tinta.className = "batida";
   tinta.style.rotate = `${angulo.toFixed(1)}deg`;
-  tinta.append(marca(carimbo, linhaDeBaixo, 1 + Math.floor(Math.random() * 900)));
+  const svg = marca(carimbo, linhaDeBaixo, 1 + Math.floor(Math.random() * 900));
+  tinta.append(svg);
   area.append(tinta);
+  ajustar(svg);
+  void document.fonts.ready.then(() => svg.isConnected && ajustar(svg));
   if (calmo()) return { fim: Promise.resolve(), parar() {} };
 
   const mao = document.createElement("div");
