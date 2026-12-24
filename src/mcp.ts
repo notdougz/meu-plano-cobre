@@ -250,9 +250,20 @@ export const sobre = () => ({
   diretrizes_valendo: Object.values(rol.diretrizes).filter((d) => d.vigente).length,
 });
 
+/**
+ * Toda resposta daqui sai em milissegundos, então nenhuma ferramenta manda notícia no meio da
+ * chamada, e o aviso da biblioteca sobre isso não serve. Qualquer outro aviso continua saindo.
+ */
+const registro = {
+  warn: (...aviso: unknown[]) => {
+    if (!String(aviso[0]).startsWith("responseMode: 'json'")) console.warn(...aviso);
+  },
+};
+
 export const criarMcp = (dependencias: Dependencias) =>
   createMcpHandler(() => criarServidorMcp(dependencias), {
     responseMode: "json",
+    logger: registro,
     maxRequestBodySize: 64 * 1024,
     maxSubscriptions: 0,
     onerror: () => {},
