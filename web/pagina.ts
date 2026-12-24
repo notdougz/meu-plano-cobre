@@ -75,8 +75,7 @@ const agir: AoAgir = {
   async copiar(botao, item) {
     const antes = botao.textContent;
     try {
-      const inteiro = await fetch(`/api/procedimento/${item.id}`).then((r) => (r.ok ? (r.json() as Promise<ItemPublico>) : item));
-      await navigator.clipboard.writeText(carta(inteiro));
+      await navigator.clipboard.writeText(carta(item));
       botao.textContent = "Copiado, é só colar";
     } catch {
       botao.textContent = "O navegador não deixou copiar";
@@ -119,13 +118,18 @@ async function perguntar(depois?: () => void): Promise<void> {
     return;
   }
   const meu = (pedido = new AbortController());
+  let demorou = false;
+  const relogio = setTimeout(() => {
+    demorou = true;
+    meu.abort();
+  }, 9000);
   try {
     const marcados = planos();
     const r = await fetch("/api/perguntar", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ pergunta, ...(marcados.length ? { planos: marcados } : {}) }),
-      signal: AbortSignal.any([meu.signal, AbortSignal.timeout(9000)]),
+      signal: meu.signal,
     });
     if (r.status === 429) {
       const segundos = Number(r.headers.get("retry-after") ?? 3);
@@ -144,10 +148,12 @@ async function perguntar(depois?: () => void): Promise<void> {
     guardarNoEndereco(pergunta);
     depois?.();
   } catch {
-    if (meu.signal.aborted) return;
+    if (meu.signal.aborted && !demorou) return;
     trocarFolha();
     atual = undefined;
     comErro(navigator.onLine ? "Não consegui falar com o servidor agora. A lista continua lá: tente de novo em instantes." : "Você está sem internet. Quando voltar, é só tentar de novo.", () => void perguntar(carimbar));
+  } finally {
+    clearTimeout(relogio);
   }
 }
 
@@ -181,6 +187,7 @@ entrada.addEventListener("input", () => {
   tamanhoDaLetra();
   clearTimeout(esperaPergunta);
   clearTimeout(esperaCarimbo);
+  pedido?.abort();
   const parou = performance.now();
   esperaPergunta = window.setTimeout(
     () =>
