@@ -2,7 +2,7 @@
 import type { Achado, Busca } from "./busca.ts";
 import { NORMAS, normaDaPergunta, plasticaPosBariatrica, type Norma } from "./normas.ts";
 import { quadroDaPergunta, type Tipo } from "./quadro.ts";
-import { termos, termosDaPergunta } from "./texto.ts";
+import { semAcento, termos, termosDaPergunta } from "./texto.ts";
 import type { CodigoTuss, Diretriz, Procedimento, Rol, Segmento } from "./tipos.ts";
 import { urgenciaDaPergunta, type Urgencia } from "./urgencia.ts";
 
@@ -62,6 +62,9 @@ export interface Resposta {
   /** a parte da lista onde o item fica: em "Artroplastia, tratamento cirúrgico", é ela que diz que é o quadril */
   lugar?: string;
 }
+
+/** Só na cirurgia o nome da parte diz alguma coisa que o do item não diz: em "Radiografia de tórax", "Radiografias" sobra. */
+const lugar = (p: Procedimento): boolean => /cirúrgicos/i.test(p.capitulo) && !/procedimentos/i.test(p.subgrupo) && !semAcento(p.nome).includes(semAcento(p.subgrupo));
 
 const LABORATORIO = /laboratorial|bioquimica|bioquímica|hematologia|imunologia|microbiologia|urinálise|coprologia|toxicologia|endocrinologia/i;
 
@@ -142,7 +145,7 @@ export class Cobertura {
       ...(quando ? { prazo: quando } : {}),
       carencia: carencia(p),
       capitulo: [p.capitulo, p.grupo, p.subgrupo],
-      lugar: p.subgrupo,
+      ...(lugar(p) ? { lugar: p.subgrupo } : {}),
     };
   }
 
