@@ -14,6 +14,7 @@ import { brotliCompressSync, constants } from "node:zlib";
 import { hostHeaderValidation, originValidation, toNodeHandler } from "@modelcontextprotocol/node";
 import * as z from "zod";
 import { Busca } from "./busca.ts";
+import { montarCartao } from "./cartao.ts";
 import { Cobertura, PLANOS, type Plano } from "./cobertura.ts";
 import { fala, frequencia, rol } from "./dados.ts";
 import { paginaDaDiretriz } from "./diretriz.ts";
@@ -67,7 +68,8 @@ function carregarPagina(pasta: string): Map<string, Arquivo> {
   if (!existsSync(pasta)) return arquivos;
   for (const nome of readdirSync(pasta, { recursive: true, encoding: "utf8" })) {
     let ext = extname(nome);
-    if (!ext || nome.endsWith(".d.ts")) continue;
+    // o cartão não é da página: vai montado, pelo MCP
+    if (!ext || nome.endsWith(".d.ts") || nome.startsWith("cartao")) continue;
     let corpo: Buffer = readFileSync(join(pasta, nome));
     let caminho = `/${nome.replaceAll("\\", "/")}`;
     if (ext === ".ts") {
@@ -116,8 +118,7 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1 }: Opcoes
   cobertura.perguntar("ressonância do joelho"); // a primeira pergunta paga a compilação
 
   const uso = new Uso();
-  const cartao = arquivos.get("/cartao/cartao.html")?.corpo.toString("utf8") ?? "";
-  const mcp = criarMcp({ cobertura, cartao, aoResponder: (c) => uso.contar("assistente", c) });
+  const mcp = criarMcp({ cobertura, cartao: montarCartao(), aoResponder: (c) => uso.contar("assistente", c) });
   const atenderMcp = toNodeHandler(mcp);
   const hostValido = hosts.length ? hostHeaderValidation([...hosts, "localhost", "127.0.0.1"]) : () => true;
   // quem não é navegador não manda Origin; os que mandam são estes
