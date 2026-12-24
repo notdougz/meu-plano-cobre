@@ -50,9 +50,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .datilo { font: 400 15px/1.3 var(--maquina); color: var(--datilo); padding-top: 2px; overflow-wrap: anywhere; }
 .nome > .datilo { font-size: 17.5px; line-height: 1.24; font-weight: 700; padding-top: 4px; overflow-wrap: break-word; hyphens: auto; }
 .mao { font: 400 19px/1.35 var(--mao); color: var(--caneta); padding-top: 1px; overflow-wrap: anywhere; }
-.nota { font-size: 13px; color: var(--apagado); }
 .resumo p { font-size: 15.5px; padding-top: 2px; }
-.resumo p + p { font-size: 13.5px; color: var(--apagado); padding-top: 5px; }
+.resumo p + p, .resumo .criterios + p { font-size: 14.5px; padding-top: 6px; }
+.criterios { padding: 4px 0 0 20px; font-size: 14.5px; }
+.criterios li { padding-top: 2px; }
+.nota, .resumo .nota { font-size: 12.5px; color: var(--apagado); padding-top: 6px; }
+/* antes do plano vem o telefone */
+.socorro { border-width: 2px; border-color: var(--vermelho); padding: 9px 12px 11px; z-index: 1; font-size: 15.5px; }
+.socorro p:first-child { font-size: 18px; line-height: 1.2; }
+.telefones { display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 6px; }
+.telefones b { font: 700 26px/1.1 var(--maquina); color: var(--vermelho); }
 .espera { color: var(--apagado); }
 
 .pedacos { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 8px; }
@@ -69,6 +76,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opcoes { list-style: none; padding: 3px 0 0; }
 .opcoes li + li { border-top: 1px dotted var(--linha-fraca); }
 .opcao { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: center; width: 100%; min-height: 40px; padding: 6px 2px; text-align: left; background: none; border: 0; font: 400 14.5px/1.25 var(--maquina); color: var(--datilo); }
+.opcao small { display: block; font: 400 12.5px/1.3 var(--impressa); color: var(--apagado); }
 button.opcao:hover { background: #1b46a514; }
 .mini { font: 800 10.5px/1 var(--impressa); letter-spacing: .02em; border: 1.5px solid; border-radius: 3px; padding: 3px 4px; white-space: nowrap; transform: rotate(-2deg); }
 .verde { color: var(--verde); } .azul { color: var(--azul); } .vermelho { color: var(--vermelho); } .roxo { color: var(--roxo); } .cinza { color: var(--cinza); }
@@ -91,6 +99,7 @@ button.opcao:hover { background: #1b46a514; }
   /* sem resposta única, o carimbo avisa antes da lista */
   .area.alta { order: -1; }
   .pedido { order: -2; }
+  .socorro { order: -3; }
   .codigo { grid-column: span 12; }
   .codigo ~ .terco { grid-column: span 6; }
 }

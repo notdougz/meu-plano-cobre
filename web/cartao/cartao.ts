@@ -5,15 +5,16 @@
  * oficial tem 265 KB e daqui saem seis mensagens; o teste põe a ponte oficial do outro lado.
  *
  * O resultado pode trazer qualquer coisa dentro, então nada dele vira HTML: só texto, e link só
- * para endereço do governo.
+ * para endereço do governo ou da Justiça.
  */
+import type { Norma } from "../../src/normas.ts";
 import type { ItemPublico, RespostaPublica } from "../../src/resposta.ts";
+import type { Urgencia } from "../../src/urgencia.ts";
 
 interface Base {
   lista: string;
   publicado: string;
   pagina: string;
-  regras: string;
   planos: Record<string, string>;
   letras: { altura: number; espaco: number; letras: Record<string, [number, string]>; pares: Record<string, number> };
 }
@@ -89,13 +90,17 @@ function svg(nome: string, atributos: Record<string, string | number>, ...filhos
 
 const TINTAS: Record<string, [classe: string, cor: string]> = {
   "NA LISTA": ["verde", "#0f6b3a"],
+  "NA LISTA, ESCOLHA QUAL": ["verde", "#0f6b3a"],
   "É SEU DIREITO": ["verde", "#0f6b3a"],
+  "É SEU DIREITO, SE FOR REPARADORA": ["verde", "#0f6b3a"],
+  "DEPENDE DO CASO": ["azul", "#1b46a5"],
   "NA LISTA, COM REGRA": ["azul", "#1b46a5"],
   "AINDA NÃO VALE": ["azul", "#1b46a5"],
   "FORA DA LISTA": ["vermelho", "#b31c22"],
   "FORA POR LEI": ["vermelho", "#b31c22"],
   "NÃO NESTE PLANO": ["vermelho", "#b31c22"],
   "ESCOLHA QUAL": ["roxo", "#6b2a8c"],
+  "FALTA O PEDIDO": ["roxo", "#6b2a8c"],
 };
 const tinta = (carimbo: string) => TINTAS[carimbo] ?? ["cinza", "#575c69"];
 
@@ -115,13 +120,10 @@ function escrever(texto: string, x: number, y: number, corpo: number, cor: strin
 
 const larguraDe = (texto: string) => [...texto].reduce((s, l) => s + (base.letras.letras[l]?.[0] ?? base.letras.espaco), 0) / 1000;
 
-const MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
-
-function carimbar(carimbo: string): HTMLElement {
+function carimbar(carimbo: string, apoio: string): HTMLElement {
   const [, cor] = tinta(carimbo);
   const [grande = "", pequena] = carimbo.split(", ");
   const corpo = Math.min(pequena ? 74 : 88, 264 / larguraDe(grande));
-  const hoje = new Date();
   const semente = 1 + Math.floor(Math.random() * 900);
   const maiuscula = (base.letras.altura / 1000) * corpo;
   const filtro = (id: string, ...depois: SVGElement[]) =>
@@ -142,7 +144,7 @@ function carimbar(carimbo: string): HTMLElement {
   const desenho = svg(
     "svg",
     { viewBox: "0 0 320 132", role: "img", "aria-label": `Carimbo: ${carimbo.toLowerCase()}` },
-    svg("defs", {}, filtro("tinta", ...falha), filtro("faixa"), svg("mask", { id: "vazado" }, svg("rect", { x: -20, y: -20, width: 360, height: 180, fill: "#fff" }), ...(pequena ? [escrever(pequena, 160, 95.5, 22, "#000", 90)] : []))),
+    svg("defs", {}, filtro("tinta", ...falha), filtro("faixa"), svg("mask", { id: "vazado" }, svg("rect", { x: -20, y: -20, width: 360, height: 180, fill: "#fff" }), ...(pequena ? [escrever(pequena, 160, 95.5, Math.min(22, 214 / (larguraDe(pequena) + pequena.length * 0.09)), "#000", 90)] : []))),
     svg(
       "g",
       { filter: "url(#tinta)" },
@@ -152,7 +154,7 @@ function carimbar(carimbo: string): HTMLElement {
     ),
     // a falha de tinta come letra pequena: a faixa leva só o grão, e a última linha sai limpa
     ...(pequena ? [svg("g", { filter: "url(#faixa)" }, svg("rect", { x: 40, y: 76, width: 240, height: 24, rx: 3, fill: cor, mask: "url(#vazado)" }))] : []),
-    escrever(`LISTA DA ANS · ${hoje.getDate()} ${MESES[hoje.getMonth()]} ${hoje.getFullYear()}`, 160, 112.5, 12, cor, 70),
+    escrever(String(apoio ?? "").toUpperCase(), 160, 112.5, 12, cor, 70),
   );
   const marca = el("div", "tinta", desenho);
   if (!calmo) {
@@ -200,7 +202,7 @@ function camposDoItem(r: RespostaPublica, item: ItemPublico): HTMLElement[] {
   const planos = item.planos.filter((p) => p !== "referencia").map(nomeDoPlano);
   const campos = [
     campo("nome", "3", item.situacao === "fora" ? "Nome oficial do que você perguntou" : "Na lista da ANS, isso se chama", el("p", "datilo", item.nome), pecas(item)),
-    campo("area", "4", "Carimbo", carimbar(r.carimbo)),
+    campo("area", "4", "Carimbo", carimbar(r.carimbo, r.base)),
     campo(item.planos.length ? "codigo terco" : "", "5", "Código TUSS", codigo(item)),
   ];
   if (item.planos.length) {
@@ -221,7 +223,7 @@ function opcoes(itens: ItemPublico[]): HTMLElement {
     "ol",
     "opcoes",
     ...itens.slice(0, 6).map((i) => {
-      const linha = el(tocavel ? "button" : "div", "opcao", el("span", "", i.nome), el("span", `mini ${tinta(i.carimbo)[0]}`, i.carimbo));
+      const linha = el(tocavel ? "button" : "div", "opcao", el("span", "", i.nome, i.lugar ? el("small", "", i.lugar) : undefined), el("span", `mini ${tinta(i.carimbo)[0]}`, i.carimbo));
       if (tocavel) linha.addEventListener("click", () => void escolher(i, linha));
       return el("li", "", linha);
     }),
@@ -246,7 +248,7 @@ async function escolher(item: ItemPublico, linha: HTMLElement): Promise<void> {
 
 function oficial(endereco: string): boolean {
   const url = URL.canParse(endereco) ? new URL(endereco) : undefined;
-  return url?.protocol === "https:" && /(^|\.)(gov|leg)\.br$/.test(url.hostname);
+  return url?.protocol === "https:" && /(^|\.)(gov|leg|jus)\.br$/.test(url.hostname);
 }
 
 function botaoDeLink(texto: string, endereco: string): HTMLElement | undefined {
@@ -261,29 +263,45 @@ function botaoDeLink(texto: string, endereco: string): HTMLElement | undefined {
   return botao;
 }
 
+/** A lei ou a decisão, com o que precisa ser provado sempre à vista. */
+const daNorma = (n: Norma, comTitulo: boolean): (HTMLElement | undefined)[] => [
+  comTitulo ? el("p", "", el("b", "", `${n.titulo}. `), n.texto) : undefined,
+  n.criterios?.length ? el("ol", "criterios", ...n.criterios.map((c) => el("li", "", c))) : undefined,
+  n.depois ? el("p", "", n.depois) : undefined,
+  el("p", "nota", `Fonte: ${n.fonte.nome}, ${n.fonte.onde}.`),
+];
+
+const socorro = (u: Urgencia): HTMLElement =>
+  el("div", "campo socorro", el("p", "", el("b", "", u.titulo)), el("p", "", u.texto), el("p", "telefones", ...u.telefones.map((t) => el("span", "", el("b", "", t.numero), ` ${t.nome}, ${t.quando}`))));
+
+const lerNorma = (n: Norma) => botaoDeLink(/^ST[FJ]/.test(n.fonte.nome) ? "Ler a decisão" : n.fonte.nome.startsWith("Lei") ? "Ler a lei" : "Ler a norma", n.fonte.url);
+
 function desenhar(r: RespostaPublica): Node[] {
   const [item] = r.itens;
-  const campos: (Node | undefined)[] = pedido();
+  const campos: (Node | undefined)[] = [r.urgencia ? socorro(r.urgencia) : undefined, ...pedido()];
   const botoes: (HTMLElement | undefined)[] = [];
-  const explica = [el("p", "", r.resumo)];
+  const explica: (HTMLElement | undefined)[] = [];
+  if (r.certeza !== "urgencia") explica.push(el("p", "", r.resumo));
   if (r.certeza === "carimbo" && item) {
     campos.push(...camposDoItem(r, item));
-    if (item.regra) botoes.push(botaoDeLink(`Ler a regra ${item.regra.numero}`, `${base.regras}#page=${item.regra.pagina}`));
+    if (item.regra) botoes.push(botaoDeLink(`Ler a regra ${item.regra.numero}`, item.regra.url));
   } else if (r.certeza === "norma" && r.norma) {
-    campos.push(campo("nome", "3", "O que a lei diz sobre isso", el("p", "datilo", r.norma.titulo)), campo("area", "4", "Carimbo", carimbar(r.carimbo)));
-    explica.push(el("p", "", `${r.norma.fonte.nome}, ${r.norma.fonte.onde}`));
-  } else {
+    campos.push(campo("nome", "3", "Quem responde é a lei ou a Justiça", el("p", "datilo", r.norma.titulo)), campo("area", "4", "Carimbo", carimbar(r.carimbo, r.base)));
+  } else if (r.certeza !== "urgencia") {
     const temLista = r.itens.length > 0;
     campos.push(
       campo("nome", "3", !temLista ? "Na lista da ANS" : r.certeza === "escolha" ? "Qual destes está no pedido?" : "O mais parecido na lista", temLista ? opcoes(r.itens) : el("p", "datilo", "nada parecido")),
-      campo("area alta", "4", "Carimbo", carimbar(r.carimbo)),
+      campo("area alta", "4", "Carimbo", carimbar(r.carimbo, r.base)),
     );
-    if (r.norma) explica.push(el("p", "", `${r.norma.titulo}: ${r.norma.texto}`));
   }
-  if (r.norma) botoes.push(botaoDeLink(r.norma.fonte.nome.startsWith("Lei") ? "Ler a lei" : "Ler a norma", r.norma.fonte.url));
-  campos.push(campo("resumo", "10", "O que isso quer dizer", ...explica));
+  if (r.norma) {
+    explica.push(...daNorma(r.norma, r.certeza !== "norma"));
+    botoes.push(lerNorma(r.norma));
+  }
+  campos.push(campo("resumo", r.certeza === "urgencia" ? "" : "10", r.certeza === "urgencia" ? "Depois, sobre o plano" : "O que isso quer dizer", ...explica));
   botoes.push(botaoDeLink("Ver a lista oficial", base.pagina));
-  return [cabeca(), el("div", "grade", ...campos), el("div", "acoes", ...botoes)];
+  const ressalva = el("p", "nota", "Carimbo do site Meu plano cobre?, e não da ANS. Não é parecer médico nem jurídico.");
+  return [cabeca(), el("div", "grade", ...campos), el("div", "acoes", ...botoes), ressalva];
 }
 
 function trocar(novo: Node[]): void {

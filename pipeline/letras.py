@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 RAIZ = pathlib.Path(__file__).parent.parent
-LETRAS = "ABCDEFGHIJLMNOPQRSTUVXZÃÉ0123456789·"
+LETRAS = "ABCDEFGHIJLMNOPQRSTUVXZÃÉÁ0123456789·/.,"
 
 fonte = TTFont(RAIZ / "web/fontes/archivo.woff2")
 fonte = instancer.instantiateVariableFont(fonte, {"wght": 880, "wdth": 64})

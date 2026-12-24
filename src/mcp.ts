@@ -15,7 +15,7 @@ import * as z from "zod";
 import { PLANOS, type Cobertura, type Plano } from "./cobertura.ts";
 import { rol } from "./dados.ts";
 import { paginaDaDiretriz } from "./diretriz.ts";
-import { emTexto, FORA_DA_LISTA, itemEmTexto, publicar, publicarItem, VERSAO } from "./resposta.ts";
+import { emTexto, itemEmTexto, linkDaRegra, normaEmTexto, publicar, publicarItem, VERSAO } from "./resposta.ts";
 
 const CARTAO = "ui://meu-plano-cobre/carimbo.html";
 /** O cartão já desenha a borda de papel, então a do hospedeiro sobra. Vai na lista e no conteúdo porque cada hospedeiro lê de um lugar. */
@@ -27,7 +27,9 @@ const INSTRUCOES = `Consulta a lista oficial de cobertura obrigatória dos plano
 Como usar:
 1. buscar_cobertura com um procedimento por vez, nas palavras da pessoa ou no nome do pedido médico.
 2. Se vier "NA LISTA, COM REGRA", leia a regra com ler_diretriz antes de dizer se a pessoa se encaixa.
-3. Se vier "ESCOLHA QUAL", pergunte à pessoa o nome exato do pedido. Não escolha por ela.
+3. Se vier "ESCOLHA QUAL" ou "FALTA O PEDIDO", pergunte à pessoa o nome exato do pedido. Não escolha por ela.
+4. Se vier "FORA DA LISTA" ou "DEPENDE DO CASO", não diga que acabou nem que é certo. Conte a regra e a exceção, com os critérios que vêm na resposta, e pergunte quais deles a pessoa já tem.
+5. Se vier um telefone de urgência, ele é a primeira coisa que você diz.
 
 Ao responder: diga a situação, cite o número da regra e a página, e lembre que quem decide o caso é o contrato e a ANS (Disque ANS 0800 701 9656). Não dê conselho médico nem jurídico. Não mande nome, CPF ou história da pessoa para estas ferramentas: elas só precisam do procedimento.`;
 
@@ -48,26 +50,42 @@ const item = z.object({
   codigos: z.array(z.object({ codigo: z.string(), termo: z.string() })),
   planos: z.array(z.string()),
   noSeuPlano: z.boolean().optional(),
-  regra: z.object({ numero: z.string(), titulo: z.string(), pagina: z.number(), atual: z.boolean() }).optional(),
+  lugar: z.string().optional().describe("a parte da lista onde o item fica"),
+  regra: z.object({ numero: z.string(), titulo: z.string(), pagina: z.number(), atual: z.boolean(), url: z.string() }).optional(),
   valeDesde: z.string().optional(),
   excecao: z.string().optional(),
   prazo: prazo.optional().describe("dias úteis para o plano marcar"),
   carencia: prazo.optional().describe("dias corridos de espera de quem acabou de contratar, no máximo"),
   palavras: z.array(palavra).describe("o nome técnico aberto em pedaços"),
 });
+const fonte = z.object({ nome: z.string(), onde: z.string(), url: z.string() });
 const norma = z.object({
   id: z.string(),
-  tipo: z.enum(["exclusao", "ausente", "direito"]),
+  tipo: z.enum(["exclusao", "ausente", "direito", "depende"]),
+  carimbo: z.string().optional(),
   titulo: z.string(),
   texto: z.string(),
-  fonte: z.object({ nome: z.string(), onde: z.string(), url: z.string() }),
+  criterios: z.array(z.string()).optional().describe("o que precisa aparecer junto para o plano ter que cobrir"),
+  depois: z.string().optional(),
+  fonte,
+  outraFonte: fonte.optional(),
+});
+const urgencia = z.object({
+  id: z.string(),
+  carimbo: z.string(),
+  titulo: z.string(),
+  texto: z.string(),
+  telefones: z.array(z.object({ numero: z.string(), nome: z.string(), quando: z.string() })),
+  fonte: z.object({ nome: z.string(), url: z.string() }),
 });
 const resposta = z.object({
-  certeza: z.enum(["carimbo", "escolha", "norma", "nao-achei"]),
+  certeza: z.enum(["carimbo", "escolha", "norma", "nao-achei", "urgencia"]),
   carimbo: z.string(),
   resumo: z.string(),
+  base: z.string().describe("em que o carimbo se apoia: a regra, a lista, a lei ou a decisão"),
   itens: z.array(item),
   norma: norma.optional(),
+  urgencia: urgencia.optional().describe("se vier, diga isto antes de qualquer outra coisa"),
 });
 
 const erro = (texto: string) => ({ isError: true, content: [{ type: "text" as const, text: texto }] });
@@ -118,19 +136,20 @@ export function criarServidorMcp({ cobertura, cartao, aoResponder }: Dependencia
       _meta: interfaceDoCartao,
     },
     ({ codigo, planos }) => {
+      const consulta = cobertura.consultar(codigo, { planos });
       const achado = cobertura.ver(codigo, { planos });
-      if (!achado) return erro("Não existe item com esse id ou código na lista. Procure pelo nome com buscar_cobertura.");
+      if (!consulta || !achado) return erro("Não existe item com esse id ou código na lista. Procure pelo nome com buscar_cobertura.");
       const i = publicarItem(achado, true);
       aoResponder?.(i.carimbo);
+      const { itens: _, ...cabeca } = publicar(consulta);
       const texto = [
         itemEmTexto(i),
         i.oficial ? `Nome na lista da ANS: ${i.oficial}` : "",
         achado.capitulo.length ? `Onde fica na lista: ${achado.capitulo.join(" > ")}` : "",
         achado.normas.length ? `Normas que mudaram este item: ${achado.normas.join("; ")}` : "",
-        achado.situacao === "fora" ? FORA_DA_LISTA : "",
+        cabeca.norma ? `Leia também: ${normaEmTexto(cabeca.norma)}` : "",
         `Fonte: Rol da ANS (${VERSAO}): ${rol.versao.pagina}`,
       ];
-      const { itens: _, ...cabeca } = publicar({ certeza: "carimbo", itens: [{ ...achado, achado: { tipo: "procedimento", id: achado.id, nome: achado.nome, pontos: 1, cobertura: 1, encaixe: 1 } }] });
       return { content: [{ type: "text", text: texto.filter(Boolean).join("\n\n") }], structuredContent: { ...cabeca, itens: [i] } };
     },
   );
@@ -153,7 +172,7 @@ export function criarServidorMcp({ cobertura, cartao, aoResponder }: Dependencia
       if (!d) return erro(`Não existe diretriz ${Number.parseInt(numero, 10)}. Elas vão de 1 a ${Object.keys(rol.diretrizes).length}.`);
       const p = paginaDaDiretriz(d, pagina);
       if (!p) return erro("Essa diretriz não tem essa página. Peça a página 1 e veja quantas são.");
-      const cabeca = `Diretriz ${p.numero}: ${p.titulo}\nAnexo II da RN 465/2021, página ${p.paginaNoPdf} do PDF. Parte ${p.pagina} de ${p.paginas}.`;
+      const cabeca = `Diretriz ${p.numero}: ${p.titulo}\nAnexo II da RN 465/2021, página ${p.paginaNoPdf} do PDF (${linkDaRegra(p.paginaNoPdf)}). Parte ${p.pagina} de ${p.paginas}.`;
       return { content: [{ type: "text", text: `${cabeca}\n\n${p.texto}` }], structuredContent: { ...p } };
     },
   );
@@ -239,8 +258,8 @@ Motivo que me deram: ${motivo ?? "não me deram por escrito"}
 
 Faça nesta ordem:
 1. Consulte a lista oficial. Se houver regra, leia inteira e me pergunte o que falta saber para dizer se eu me encaixo.
-2. Diga com franqueza se a negativa parece certa ou errada, e por quê.
-3. Se parecer errada, escreva um pedido de reanálise para a ouvidoria do plano, curto e educado, com o nome oficial do procedimento, o código TUSS, o número da regra e a página. Deixe [colchetes] onde vão os meus dados. Não invente dado meu.
+2. Diga com franqueza se a negativa parece certa ou errada, e por quê. Fora da lista não é o fim: há decisões do Supremo e do STJ com critérios. Se a resposta trouxer critérios, me pergunte um por um.
+3. Se parecer errada, escreva um pedido de reanálise para a ouvidoria do plano, curto e educado, com o nome oficial do procedimento, o código TUSS, o número da regra e a página, ou a decisão da Justiça e os critérios que eu preencho. Deixe [colchetes] onde vão os meus dados. Não invente dado meu.
 4. Diga meus prazos. Pela RN 623/2024 da ANS, o plano tem que dizer sim ou não em até 5 dias úteis, ou 10 se for alta complexidade ou internação marcada, e na hora se for urgência. E toda negativa tem que vir por escrito, mesmo sem eu pedir.
 5. Termine com o que fazer se não responderem: reclamar na ANS pelo site ou pelo 0800 701 9656, com o número do protocolo do plano.`;
 

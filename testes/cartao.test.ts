@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
 import type { CallToolResult } from "@modelcontextprotocol/client";
 import { montarCartao } from "../src/cartao.ts";
+import { linkDaRegra } from "../src/resposta.ts";
 import { conectar, ligarParaTeste } from "./apoio.ts";
 import { abrirCartao, abrirNavegador, type Hospedeiro } from "./hospedeiro.ts";
 
@@ -33,7 +34,7 @@ test("é um arquivo só, leve, e não busca nada fora", () => {
   assert.deepEqual([...enderecos].sort(), ["http://www.w3.org", "https://www.gov.br"]);
   assert.doesNotMatch(cartao, /\b(src|href)=|@import|url\(["']?(?!#)|\/\*(ESTILO|BASE|PROGRAMA)\*\//);
   const fontes = JSON.parse(readFileSync(new URL("../pipeline/fontes.json", import.meta.url), "utf8"));
-  assert.ok(cartao.includes(fontes.dut.url), "o link das regras é o mesmo arquivo que virou base");
+  assert.equal(linkDaRegra(30), `${fontes.dut.url}#page=30`, "o link das regras é o mesmo arquivo que virou base");
 });
 
 test("avisa ao hospedeiro que já tem borda, na lista e no conteúdo", async () => {
@@ -70,6 +71,20 @@ test("o que está fora não aparece como nome da lista", { skip: semNavegador },
   const texto = await c.quadro.locator("#recorte").innerText();
   assert.match(texto, /Nome oficial do que você perguntou/);
   assert.doesNotMatch(texto, /Na lista da ANS, isso se chama/);
+  assert.match(texto, /cinco coisas aparecem juntas[\s\S]*registro na Anvisa/);
+  await c.quadro.getByRole("button", { name: "Ler a decisão" }).click();
+  await c.pagina.waitForTimeout(100);
+  assert.match(c.links[0]!, /^https:\/\/www\.stf\.jus\.br\//);
+  await c.pagina.close();
+});
+
+test("dor no peito mostra o telefone, e nenhum carimbo", { skip: semNavegador }, async () => {
+  const c = await abrirCartao(navegador!, cartao, cliente, { largura: 390 });
+  await c.ponte.sendToolInput({ arguments: { pergunta: "dor no peito" } });
+  await c.ponte.sendToolResult(await perguntar("dor no peito"));
+  assert.match(await c.quadro.locator(".socorro").innerText(), /192 SAMU/);
+  assert.equal(await c.quadro.locator("svg[role=img]").count(), 0);
+  assert.deepEqual(c.erros, []);
   await c.pagina.close();
 });
 
@@ -90,7 +105,7 @@ test("escolher uma opção consulta de novo e conta para o assistente", { skip: 
   const c = await abrirCom("botox");
   assert.equal(await c.quadro.locator("svg[role=img]").getAttribute("aria-label"), "Carimbo: escolha qual");
   const primeira = c.quadro.locator("button.opcao").first();
-  const nome = await primeira.locator("span").first().innerText();
+  const nome = (await primeira.locator("span").first().innerText()).split("\n")[0]!;
   await primeira.click();
   await c.quadro.locator('svg[aria-label="Carimbo: na lista"], svg[aria-label="Carimbo: na lista, com regra"]').waitFor();
   assert.match(await c.quadro.locator(".nome").innerText(), new RegExp(nome.slice(0, 20)));
@@ -118,10 +133,10 @@ test("resultado torto vira texto, e nada dele vira HTML", { skip: semNavegador }
   // no formato certo, com veneno em todo campo de texto e um link de fora
   const item = { situacao: "na-lista", carimbo: "NA LISTA", id: "x", nome: veneno, codigos: [{ codigo: veneno, termo: veneno }], planos: [veneno], palavras: [{ palavra: veneno, pecas: [{ pedaco: veneno, quer: veneno }] }] };
   const norma = { id: "x", tipo: "exclusao", titulo: veneno, texto: veneno, fonte: { nome: "Lei", onde: veneno, url: "https://gov.br.ruim.exemplo/" } };
-  await c.ponte.sendToolResult({ content: [], structuredContent: { certeza: "escolha", carimbo: "ESCOLHA QUAL", resumo: veneno, itens: [item, item], norma } });
+  await c.ponte.sendToolResult({ content: [], structuredContent: { certeza: "escolha", carimbo: "ESCOLHA QUAL", resumo: veneno, base: veneno, itens: [item, item], norma } });
   await c.quadro.getByText("Qual destes está no pedido?").waitFor();
   assert.equal(await c.quadro.locator("img, #veneno, script[src]").count(), 0);
-  assert.equal(await c.quadro.getByRole("button", { name: /Ler a (lei|norma)/ }).count(), 0);
+  assert.equal(await c.quadro.getByRole("button", { name: /Ler a (lei|norma|decisão)/ }).count(), 0);
   assert.deepEqual(c.erros, []);
   await c.pagina.close();
 });

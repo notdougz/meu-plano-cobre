@@ -1,8 +1,10 @@
 /** Transforma linha da lista em resposta: está, está com regra, só começa depois ou não está. */
 import type { Achado, Busca } from "./busca.ts";
-import { normaDaPergunta, type Norma } from "./normas.ts";
+import { NORMAS, normaDaPergunta, plasticaPosBariatrica, type Norma } from "./normas.ts";
+import { quadroDaPergunta, type Tipo } from "./quadro.ts";
 import { termos, termosDaPergunta } from "./texto.ts";
 import type { CodigoTuss, Diretriz, Procedimento, Rol, Segmento } from "./tipos.ts";
+import { urgenciaDaPergunta, type Urgencia } from "./urgencia.ts";
 
 export type Situacao = "na-lista" | "com-regra" | "ainda-nao-vale" | "fora";
 
@@ -57,6 +59,8 @@ export interface Resposta {
   /** o máximo de espera, em dias corridos, para quem acabou de contratar */
   carencia?: Prazo;
   capitulo: string[];
+  /** a parte da lista onde o item fica: em "Artroplastia, tratamento cirúrgico", é ela que diz que é o quadril */
+  lugar?: string;
 }
 
 const LABORATORIO = /laboratorial|bioquimica|bioquímica|hematologia|imunologia|microbiologia|urinálise|coprologia|toxicologia|endocrinologia/i;
@@ -111,6 +115,12 @@ export class Cobertura {
     };
   }
 
+  /** O mesmo que `ver`, pronto para publicar: é o que acontece quando a pessoa escolhe um item. */
+  consultar(idOuCodigo: string, opcoes: Opcoes = {}): Consulta | undefined {
+    const itens = this.#item(idOuCodigo, opcoes);
+    return itens.length ? { certeza: "carimbo", itens } : undefined;
+  }
+
   #procedimento(p: Procedimento, meus: Plano[] | undefined, hoje: string): Resposta {
     const comeca = p.vigencias.length && p.vigencias.every((d) => d > hoje) ? p.vigencias[0] : undefined;
     const situacao: Situacao = comeca ? "ainda-nao-vale" : p.dut ? "com-regra" : "na-lista";
@@ -132,6 +142,7 @@ export class Cobertura {
       ...(quando ? { prazo: quando } : {}),
       carencia: carencia(p),
       capitulo: [p.capitulo, p.grupo, p.subgrupo],
+      lugar: p.subgrupo,
     };
   }
 
@@ -146,38 +157,93 @@ export class Cobertura {
    * - o resultado não pode trazer um detalhe importante que a pessoa não falou (encaixe);
    * - os primeiros colocados têm que concordar entre si. "Varizes pélvicas" por vídeo ou
    *   aberta são duas linhas, mas a resposta é uma só.
+   *
+   * Antes disso vêm duas perguntas: tem alguém passando mal, e isso é mesmo um pedido?
    */
-  perguntar(pergunta: string, opcoes: Opcoes & { limite?: number; cortes?: Partial<Cortes> } = {}): Consulta {
+  perguntar(pergunta: string, opcoes: Pergunta = {}): Consulta {
+    const aviso = urgenciaDaPergunta(pergunta);
+    if (aviso?.so) return { certeza: "urgencia", urgencia: aviso.urgencia, norma: NORMAS.urgencia!, itens: [] };
+    const quadro = quadroDaPergunta(pergunta);
+    const consulta = quadro ? this.#porOndeComecar(quadro.tipo, quadro.comeco, opcoes) : this.#naLista(pergunta, opcoes);
+    return aviso ? { ...consulta, urgencia: aviso.urgencia } : consulta;
+  }
+
+  #porOndeComecar(tipo: Tipo, comeco: string[], opcoes: Pergunta): Consulta {
+    const itens = comeco.flatMap((c) => this.#item(c, opcoes));
+    return { certeza: "escolha", falta: tipo, itens, ...(tipo === "doenca" ? { norma: NORMAS.doencas! } : {}) };
+  }
+
+  #item(id: string, opcoes: Pergunta): Achada[] {
+    const r = this.ver(id, opcoes);
+    return r ? [{ ...r, achado: { tipo: "procedimento", id, nome: r.nome, pontos: 1, cobertura: 1, encaixe: 1, sobra: [], vezes: 0 } }] : [];
+  }
+
+  #naLista(pergunta: string, opcoes: Pergunta): Consulta {
     const cortes = { ...CORTES, ...opcoes.cortes };
     const doQueFala = termosDaPergunta(pergunta);
-    const achados = this.#busca.buscar(pergunta, { limite: opcoes.limite ?? 8 });
-    const itens = achados.flatMap((a) => {
+    const todos = this.#busca.buscar(pergunta, { limite: Math.max(FAMILIA, opcoes.limite ?? 0) }).flatMap((a) => {
       const r = this.ver(a.id, opcoes);
       return r ? [{ ...this.#comExcecao(r, doQueFala), achado: a }] : [];
     });
+    const itens = todos.slice(0, opcoes.limite ?? 8);
     const [primeiro] = itens;
-    const bateu = (i: (typeof itens)[number]) => i.achado.cobertura >= cortes.carimbar && i.achado.encaixe >= cortes.encaixar;
+    const bateu = (i: Achada) => i.achado.cobertura >= cortes.carimbar && i.achado.encaixe >= cortes.encaixar;
 
-    const lei = normaDaPergunta(doQueFala);
+    const plastica = plasticaPosBariatrica(pergunta);
+    // a barriga está na lista, com regra; o resto da pele que sobra só tem a decisão do STJ
+    const daLista = primeiro && bateu(primeiro) && primeiro.situacao !== "fora" && /barriga|abdom|avental/i.test(pergunta);
+    if (plastica?.certeza && !daLista) return { certeza: "norma", norma: plastica.norma, itens };
+
+    // emagreceu sem dizer que operou: não dá para dar o direito nem para carimbar a bariátrica que a busca acha
+    if (plastica && !plastica.certeza) return { certeza: "escolha", norma: plastica.norma, itens: this.#item("abdominoplastia", opcoes) };
+
+    const lei = plastica ?? normaDaPergunta(doQueFala);
+    const parteDaLei = lei ? lei.quando.length / doQueFala.length : 0;
     // a lei só responde sozinha quando a lista não tem coisa melhor: "remédio" é da lei, "remédio para câncer" é da lista
-    const melhorNaLista = primeiro && bateu(primeiro) && lei && primeiro.achado.cobertura > lei.quando.length / doQueFala.length;
+    const melhorNaLista = primeiro && bateu(primeiro) && lei && primeiro.achado.cobertura > parteDaLei;
     // "antibiótico na pleura por causa de empiema" fala de antibiótico e não é remédio em casa
-    const falaDisso = lei && lei.quando.length / doQueFala.length >= 0.5;
-    if (lei?.certeza && falaDisso && (lei.norma.tipo === "ausente" || !melhorNaLista)) {
+    if (lei?.certeza && !plastica && parteDaLei >= 0.5 && (lei.norma.tipo === "ausente" || lei.norma.tipo === "depende" || !melhorNaLista)) {
       return { certeza: "norma", norma: lei.norma, itens };
     }
     const comNorma = lei ? { norma: lei.norma } : {};
     // metade da pergunta em um nome que ainda por cima sobra é coincidência: "massagem relaxante" não é "massagem prostática"
-    const longe = (i: (typeof itens)[number]) => i.achado.cobertura < cortes.mostrar || (i.achado.cobertura < cortes.carimbar && i.achado.encaixe < cortes.metade);
+    const longe = (i: Achada) => i.achado.cobertura < cortes.mostrar || (i.achado.cobertura < cortes.carimbar && i.achado.encaixe < cortes.metade);
     if (!primeiro || longe(primeiro)) return { certeza: "nao-achei", itens, ...comNorma };
-    // empata quem chegou perto na nota e quem responde à pergunta inteira sem sobrar nada
-    const empatados = itens.filter(
-      (i) => i.achado.pontos >= primeiro.achado.pontos * cortes.empate || Math.min(i.achado.cobertura, i.achado.encaixe) >= cortes.inteiro,
-    );
-    const concordam = empatados.every((i) => i.situacao === primeiro.situacao);
     // pergunta com dois lados nunca ganha carimbo: "botox" está na lista para espasmo e fora para ruga
-    if (lei || !concordam || !bateu(primeiro)) return { certeza: "escolha", itens, ...comNorma };
-    return { certeza: "carimbo", itens };
+    if ((lei && !lei.junto && lei.norma.tipo !== "direito") || !bateu(primeiro)) {
+      const proximos = itens.filter((i) => i.achado.cobertura >= primeiro.achado.cobertura * 0.9 && i.achado.pontos >= primeiro.achado.pontos * 0.8);
+      return { certeza: "escolha", itens: proximos.length > 1 || lei ? proximos : itens, ...comNorma };
+    }
+
+    const perto = (i: Achada, quanto: number) => i.achado.pontos >= primeiro.achado.pontos * quanto;
+    // empata quem chegou perto na nota e quem responde à pergunta inteira sem sobrar nada
+    const empatados = todos.filter((i) => perto(i, cortes.empate) || (perto(i, cortes.discorda) && Math.min(i.achado.cobertura, i.achado.encaixe) >= cortes.inteiro));
+    const concordam = empatados.every((i) => i.situacao === primeiro.situacao);
+    const irmaos = this.#irmaos(primeiro, todos, (i) => perto(i, cortes.irmao)).filter((i) => !concordam || i.situacao === primeiro.situacao);
+    // fora da lista não tem regra nem prazo para descobrir: escolher entre dois itens de fora não muda nada
+    if (concordam && (!irmaos.length || primeiro.situacao === "fora")) return { certeza: "carimbo", itens, ...comNorma };
+    const candidatos = todos.filter((i) => empatados.includes(i) || irmaos.includes(i));
+    // quando a resposta é a mesma, o mais pedido vem antes; quando muda, vem antes o mais parecido
+    if (concordam) candidatos.sort((a, b) => b.achado.vezes - a.achado.vezes);
+    // "parto" é obrigatório dos dois jeitos, um deles com regra: dá para dizer que está na lista e perguntar qual
+    const qual = candidatos.every((i) => LADO[i.situacao] === LADO[primeiro.situacao]);
+    return { certeza: concordam ? "carimbo" : "escolha", ...(qual ? { qual } : {}), itens: candidatos, ...comNorma };
+  }
+
+  /**
+   * "Ressonância" acha a de perna em primeiro, por um triz, e mais vinte. Se o nome do primeiro tem
+   * um detalhe que a pessoa não disse, e outro item responde igual sem esse detalhe, falta perguntar
+   * qual é. Menos quando quase todo mundo que pede isso quer o primeiro.
+   */
+  #irmaos(primeiro: Achada, todos: Achada[], perto: (i: Achada) => boolean): Achada[] {
+    const { sobra, cobertura, encaixe, vezes } = primeiro.achado;
+    if (!sobra.length) return [];
+    const irmaos = todos.filter((i) => {
+      if (i === primeiro || i.achado.cobertura < cobertura * 0.98 || !perto(i)) return false;
+      const nome = new Set(termos(i.nome));
+      return sobra.some((t) => !nome.has(t));
+    });
+    return encaixe >= 0.9 && vezes > DOMINA * Math.max(1, ...irmaos.map((i) => i.achado.vezes)) ? [] : irmaos;
   }
 
   #comExcecao(r: Resposta, doQueFala: string[]): Resposta {
@@ -202,14 +268,37 @@ export interface Cortes {
   inteiro: number;
   /** se só parte da pergunta apareceu, o nome precisa caber pelo menos isto nela */
   metade: number;
+  /** fração da nota do primeiro para um item contar como da mesma família */
+  irmao: number;
+  /** fração da nota para quem responde à pergunta inteira poder discordar do primeiro */
+  discorda: number;
 }
 
 /** Saíram de avaliacao/avaliar-carimbo.ts, nas folhas de desenvolvimento e validação. */
-export const CORTES: Cortes = { mostrar: 0.5, carimbar: 0.7, empate: 0.85, encaixar: 0.55, inteiro: 0.95, metade: 0.5 };
+export const CORTES: Cortes = { mostrar: 0.5, carimbar: 0.7, empate: 0.85, encaixar: 0.55, inteiro: 0.95, metade: 0.5, irmao: 0.7, discorda: 0.75 };
+
+/** Quantos resultados olhar para saber se a pergunta serve para uma família inteira. */
+const FAMILIA = 20;
+/** Quantas vezes mais pedido o primeiro precisa ser para dispensar a pergunta. */
+const DOMINA = 10;
+const LADO: Record<Situacao, string> = { "na-lista": "dentro", "com-regra": "dentro", "ainda-nao-vale": "depois", fora: "fora" };
+
+export interface Pergunta extends Opcoes {
+  limite?: number;
+  cortes?: Partial<Cortes>;
+}
 
 export interface Consulta {
-  certeza: "carimbo" | "escolha" | "norma" | "nao-achei";
+  certeza: "carimbo" | "escolha" | "norma" | "nao-achei" | "urgencia";
+  /** telefone que vem antes de qualquer resposta de plano */
+  urgencia?: Urgencia;
+  /** em "escolha": a pessoa escreveu um sintoma, uma doença ou uma família de pedidos */
+  falta?: Tipo;
+  /** a resposta é a mesma para todos os itens, mas falta saber de qual deles se fala */
+  qual?: boolean;
   /** resposta que vem da lei, e não da lista; em "escolha", entra como aviso */
   norma?: Norma;
-  itens: (Resposta & { achado: Achado })[];
+  itens: Achada[];
 }
+
+export type Achada = Resposta & { achado: Achado };

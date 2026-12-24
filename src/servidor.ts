@@ -20,7 +20,7 @@ import { fala, frequencia, rol } from "./dados.ts";
 import { paginaDaDiretriz } from "./diretriz.ts";
 import { Limite } from "./limite.ts";
 import { criarMcp, sobre } from "./mcp.ts";
-import { publicar, publicarItem } from "./resposta.ts";
+import { publicar } from "./resposta.ts";
 import { Uso } from "./uso.ts";
 
 const TIPOS: Record<string, string> = {
@@ -52,6 +52,8 @@ const LIMITE_DO_CORPO = 4 * 1024;
 
 const Pedido = z.object({
   pergunta: z.string().trim().min(1).max(160),
+  /** id do item que a pessoa escolheu entre as opções */
+  item: z.string().max(300).optional(),
   planos: z.array(z.enum(Object.keys(PLANOS) as [Plano, ...Plano[]])).max(5).optional(),
 });
 
@@ -161,7 +163,10 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalh
       const pedido = Pedido.safeParse(bruto);
       if (!pedido.success) return responder(res, 400, { erro: "mande uma pergunta de 1 a 160 letras" });
       const inicio = performance.now();
-      const r = publicar(cobertura.perguntar(pedido.data.pergunta, { planos: pedido.data.planos }));
+      const { pergunta, item, planos } = pedido.data;
+      const consulta = item ? cobertura.consultar(item, { planos }) : cobertura.perguntar(pergunta, { planos });
+      if (!consulta) return responder(res, 404, { erro: "não existe na lista" });
+      const r = publicar(consulta);
       const ms = Number((performance.now() - inicio).toFixed(2));
       uso.contar("pagina", r.carimbo, ms);
       return responder(res, 200, { ...r, ms });
@@ -171,10 +176,6 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalh
     const guardar = { "cache-control": "public, max-age=3600" };
     if (tipo === "uso") return responder(res, 200, uso.resumo());
     if (tipo === "sobre") return responder(res, 200, sobre(), guardar);
-    if (tipo === "procedimento") {
-      const r = cobertura.ver(valor);
-      return r ? responder(res, 200, publicarItem(r, true), guardar) : responder(res, 404, { erro: "não existe na lista" });
-    }
     if (tipo === "diretriz") {
       const d = /^\d{1,3}(\.\d{1,2})?$/.test(valor) ? cobertura.diretriz(valor) : undefined;
       const p = d && paginaDaDiretriz(d, Number(pagina ?? 1));

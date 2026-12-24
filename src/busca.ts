@@ -28,6 +28,10 @@ export interface Achado {
   cobertura: number;
   /** 0 a 1: quanto do nome (ou do apelido mais parecido) estava na pergunta. */
   encaixe: number;
+  /** o que o nome diz e a pessoa não disse: em "ressonância", o "perna" de "ressonância de perna" */
+  sobra: string[];
+  /** quantas vezes o Brasil fez isso em um mês, pelos dados abertos da ANS */
+  vezes: number;
 }
 
 interface Documento {
@@ -37,6 +41,7 @@ interface Documento {
   segmentos: Segmento[];
   /** log do número de atendimentos reais, de 0 a 1 */
   uso: number;
+  vezes: number;
   tamanhos: number[];
   /** cada nome que este procedimento atende, já em termos */
   faces: string[][];
@@ -76,6 +81,11 @@ const comeco = (nome: string): string => nome.split(/[(\[,;:]|\s[-–]\s|\s(?:co
 
 /** "(BERA)" no fim do nome oficial é como todo mundo chama o exame. */
 const siglas = (nome: string): string[] => [...nome.matchAll(/\(([A-Z][A-Z0-9-]{1,11})\)/g)].map((m) => m[1]!);
+
+/** "Com ou sem colangiografia" não é detalhe: os dois jeitos cabem no mesmo nome. */
+const TANTO_FAZ = /\b(com ou sem|e\/ou|inclui|incluindo|exceto|qualquer|por videolaparoscopia ou)\b.*$/i;
+/** Palavras de todo nome oficial, que não dizem de qual se fala. */
+const GENERICAS = new Set(termos("tratamento cirurgico cirurgia clinico procedimento consulta avaliacao sessao total completo simples convencional geral pesquisa dosagem determinacao rotina paciente receptor doador medico"));
 
 const FINALISTAS = 60;
 const PALAVRA_VAGA = 12;
@@ -139,7 +149,7 @@ export class Busca {
     for (const p of rol.procedimentos) {
       const tuss = termosPorId.get(p.id) ?? [];
       this.#indexar(
-        { tipo: "procedimento", id: p.id, nome: p.nome, segmentos: p.segmentos, uso: Math.log1p(usoPorId.get(p.id) ?? 0) / teto, tamanhos: [], faces: [] },
+        { tipo: "procedimento", id: p.id, nome: p.nome, segmentos: p.segmentos, uso: Math.log1p(usoPorId.get(p.id) ?? 0) / teto, vezes: usoPorId.get(p.id) ?? 0, tamanhos: [], faces: [] },
         [
           p.nome,
           tuss.join(" "),
@@ -155,7 +165,7 @@ export class Busca {
     for (const t of rol.tuss) {
       if (t.coberto) continue;
       this.#indexar(
-        { tipo: "codigo-fora", id: t.codigo, nome: t.termo, segmentos: [], uso: Math.log1p(frequencia[t.codigo] ?? 0) / teto, tamanhos: [], faces: [] },
+        { tipo: "codigo-fora", id: t.codigo, nome: t.termo, segmentos: [], uso: Math.log1p(frequencia[t.codigo] ?? 0) / teto, vezes: frequencia[t.codigo] ?? 0, tamanhos: [], faces: [] },
         [t.termo, "", this.#popular(t.termo), "", comeco(t.termo), this.#popular(comeco(t.termo)), falas(t.codigo).join(" ")],
         [t.termo, comeco(t.termo), ...siglas(t.termo), ...falas(t.codigo)],
       );
@@ -269,7 +279,7 @@ export class Busca {
     if (codigo) {
       return (this.#codigos.get(codigo) ?? []).slice(0, limite).flatMap(({ id }) => {
         const d = this.#docs.find((x) => x.id === id);
-        return d ? [{ tipo: d.tipo, id, nome: d.nome, pontos: 100, cobertura: 1, encaixe: 1 }] : [];
+        return d ? [{ tipo: d.tipo, id, nome: d.nome, pontos: 100, cobertura: 1, encaixe: 1, sobra: [], vezes: d.vezes }] : [];
       });
     }
 
@@ -316,13 +326,15 @@ export class Busca {
         cobertura ** this.#a.forcaDaCobertura *
         (1 + this.#a.forcaDoUso * doc.uso) *
         (doc.tipo === "codigo-fora" ? this.#a.penaDoFora : 1);
-      saida.push({ tipo: doc.tipo, id: doc.id, nome: doc.nome, pontos: nota, cobertura, encaixe: 0, doc });
+      saida.push({ tipo: doc.tipo, id: doc.id, nome: doc.nome, pontos: nota, cobertura, encaixe: 0, sobra: [], vezes: doc.vezes, doc });
     }
     saida.sort((a, b) => b.pontos - a.pontos);
 
     // o encaixe é mais caro, então só quem já chegou perto do topo passa por ele
     const daPergunta = new Set(ideias.flatMap((x) => x.alternativas.flat()));
     const finalistas = saida.slice(0, FINALISTAS);
+    // "tirar pinta" serve para queimar e para cortar: apelido com dois nomes oficiais não diz qual dos dois
+    const dito = new Set(ideias.flatMap((x) => [...x.escrito.split(" "), ...(x.alternativas.length > 2 && x.confianca === 1 ? [] : x.alternativas.flat())]));
     for (const a of finalistas) {
       a.encaixe = this.#encaixar(a.doc.faces, daPergunta);
       a.pontos *= 1 + this.#a.forcaDoEncaixe * a.encaixe;
@@ -330,7 +342,11 @@ export class Busca {
     return finalistas
       .sort((a, b) => b.pontos - a.pontos)
       .slice(0, limite)
-      .map(({ doc: _, ...achado }) => achado);
+      .map(({ doc: _, ...achado }) => ({ ...achado, sobra: this.#sobra(achado.nome, dito) }));
+  }
+
+  #sobra(nome: string, dito: Set<string>): string[] {
+    return [...new Set(termos(nome.replace(TANTO_FAZ, "").replace(/\([^)]*\)?/g, " ")))].filter((t) => !dito.has(t) && !GENERICAS.has(t));
   }
 
   /** De todos os nomes que o procedimento atende, o que a pergunta mais preenche. */

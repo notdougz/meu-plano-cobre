@@ -1,5 +1,5 @@
 /** Liga a guia: escreve, pergunta, preenche e carimba. */
-import type { ItemPublico, RespostaPublica } from "../src/resposta.ts";
+import type { RespostaPublica } from "../src/resposta.ts";
 import { bater, type Batida } from "./carimbo.ts";
 import { carta } from "./carta.ts";
 import { montarPorDentro } from "./dentro.ts";
@@ -14,8 +14,8 @@ const lugar = $("lugar-do-carimbo");
 const resposta = $("resposta");
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** o que está na guia agora, com a linha miúda do carimbo */
-let atual: { pergunta: string; r: RespostaPublica; miuda: string } | undefined;
+/** o que está na guia agora */
+let atual: { pergunta: string; r: RespostaPublica } | undefined;
 let opcoes: ComTempo | undefined;
 let pedido: AbortController | undefined;
 let batida: Batida | undefined;
@@ -66,7 +66,7 @@ function carimbar(): void {
   clearTimeout(esperaCarimbo);
   if (!atual) return;
   batida?.parar();
-  batida = bater(lugar, guia, atual.r.carimbo, atual.miuda);
+  batida = bater(lugar, guia, atual.r.carimbo, atual.r.base.toUpperCase());
   $("anuncio").textContent = emFrase(atual.r);
 }
 
@@ -82,31 +82,18 @@ const agir: AoAgir = {
     }
     setTimeout(() => (botao.textContent = antes), 2600);
   },
-  escolher(item) {
-    trocarFolha();
-    const r: RespostaPublica = { certeza: "carimbo", carimbo: item.carimbo, resumo: resumoDaEscolha(item), itens: [item] };
-    atual = { pergunta: entrada.value, r, miuda: preencher(r, agir, true) };
-    esperaCarimbo = window.setTimeout(carimbar, calmo.matches ? 0 : 260);
-  },
+  escolher: (item) => void perguntar(carimbar, item.id),
   voltar() {
     if (!opcoes) return;
     trocarFolha();
-    atual = { pergunta: entrada.value, r: opcoes, miuda: preencher(opcoes, agir) };
+    atual = { pergunta: entrada.value, r: opcoes };
+    preencher(opcoes, agir);
     esperaCarimbo = window.setTimeout(carimbar, calmo.matches ? 0 : 260);
   },
 };
 
-/** o servidor só manda o resumo do primeiro; os outros da lista têm tudo para a mesma frase */
-function resumoDaEscolha(item: ItemPublico): string {
-  if (item.situacao === "fora") return "Existe código oficial para isso, mas não está na lista obrigatória. O plano só cobre se o seu contrato prometer.";
-  const nomes: Record<string, string> = { ambulatorial: "consultas e exames", hospitalar: "internação", "hospitalar-com-parto": "internação com parto", odontologico: "dentista" };
-  const lista = item.planos.filter((p) => p !== "referencia").map((p) => nomes[p]!);
-  const quem = lista.length > 1 ? `${lista.slice(0, -1).join(", ")} ou ${lista.at(-1)}` : lista[0];
-  const comeco = quem ? `Plano com ${quem} é obrigado a cobrir` : "O plano é obrigado a cobrir";
-  return item.regra ? `${comeco} quando a pessoa se encaixa na regra ${item.regra.numero} da ANS (página ${item.regra.pagina}).` : `${comeco}, com pedido do médico ou do dentista.`;
-}
-
-async function perguntar(depois?: () => void): Promise<void> {
+/** Com `item`, a pessoa já escolheu entre as opções: a resposta é daquele item, e dá para voltar. */
+async function perguntar(depois?: () => void, item?: string): Promise<void> {
   clearTimeout(esperaPergunta);
   const pergunta = entrada.value.trim();
   pedido?.abort();
@@ -128,7 +115,7 @@ async function perguntar(depois?: () => void): Promise<void> {
     const r = await fetch("/api/perguntar", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ pergunta, ...(marcados.length ? { planos: marcados } : {}) }),
+      body: JSON.stringify({ pergunta, ...(item ? { item } : {}), ...(marcados.length ? { planos: marcados } : {}) }),
       signal: meu.signal,
     });
     if (r.status === 429) {
@@ -136,22 +123,23 @@ async function perguntar(depois?: () => void): Promise<void> {
       trocarFolha();
       atual = undefined;
       comErro(`Muita pergunta de uma vez só. Tento de novo sozinho em ${segundos} segundo${segundos === 1 ? "" : "s"}.`);
-      esperaPergunta = window.setTimeout(() => void perguntar(depois), segundos * 1000 + 150);
+      esperaPergunta = window.setTimeout(() => void perguntar(depois, item), segundos * 1000 + 150);
       return;
     }
     if (!r.ok) throw new Error(String(r.status));
     const dados: ComTempo = await r.json();
     if (meu.signal.aborted) return;
     trocarFolha();
-    opcoes = dados.certeza === "carimbo" ? undefined : dados;
-    atual = { pergunta, r: dados, miuda: preencher(dados, agir) };
+    if (!item) opcoes = dados.itens.length > 1 && dados.certeza !== "carimbo" ? dados : undefined;
+    atual = { pergunta, r: dados };
+    preencher(dados, agir, !!item);
     guardarNoEndereco(pergunta);
     depois?.();
   } catch {
     if (meu.signal.aborted && !demorou) return;
     trocarFolha();
     atual = undefined;
-    comErro(navigator.onLine ? "Não consegui falar com o servidor agora. A lista continua lá: tente de novo em instantes." : "Você está sem internet. Quando voltar, é só tentar de novo.", () => void perguntar(carimbar));
+    comErro(navigator.onLine ? "Não consegui falar com o servidor agora. A lista continua lá: tente de novo em instantes." : "Você está sem internet. Quando voltar, é só tentar de novo.", () => void perguntar(carimbar, item));
   } finally {
     clearTimeout(relogio);
   }
