@@ -18,6 +18,8 @@ import { paginaDaDiretriz } from "./diretriz.ts";
 import { emTexto, FORA_DA_LISTA, itemEmTexto, publicar, publicarItem, VERSAO } from "./resposta.ts";
 
 const CARTAO = "ui://meu-plano-cobre/carimbo.html";
+/** O cartão já desenha a borda de papel, então a do hospedeiro sobra. Vai na lista e no conteúdo porque cada hospedeiro lê de um lugar. */
+const CARA_DO_CARTAO = { ui: { prefersBorder: false, availableDisplayModes: ["inline" as const] } };
 const SO_LE = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 const INSTRUCOES = `Consulta a lista oficial de cobertura obrigatória dos planos de saúde do Brasil (Rol da ANS, ${VERSAO}).
@@ -188,8 +190,8 @@ export function criarServidorMcp({ cobertura, cartao, aoResponder }: Dependencia
       return { contents: [{ uri: uri.href, mimeType: "text/plain", text: `Diretriz ${d.numero}: ${d.titulo}\n\n${texto}` }] };
     },
   );
-  registerAppResource(servidor, "carimbo", CARTAO, { title: "Cartão com o carimbo", _meta: { ui: { prefersBorder: true } } }, (uri) => ({
-    contents: [{ uri: uri.href, mimeType: RESOURCE_MIME_TYPE, text: cartao }],
+  registerAppResource(servidor, "carimbo", CARTAO, { title: "Cartão com o carimbo", _meta: CARA_DO_CARTAO }, (uri) => ({
+    contents: [{ uri: uri.href, mimeType: RESOURCE_MIME_TYPE, text: cartao, _meta: CARA_DO_CARTAO }],
   }));
 
   servidor.registerPrompt(

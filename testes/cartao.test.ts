@@ -36,6 +36,13 @@ test("é um arquivo só, leve, e não busca nada fora", () => {
   assert.ok(cartao.includes(fontes.dut.url), "o link das regras é o mesmo arquivo que virou base");
 });
 
+test("avisa ao hospedeiro que já tem borda, na lista e no conteúdo", async () => {
+  const { resources } = await cliente.listResources();
+  for (const r of [resources.find((x) => x.uri.startsWith("ui://")), recurso.contents[0]]) {
+    assert.deepEqual(r?._meta, { ui: { prefersBorder: false, availableDisplayModes: ["inline"] } });
+  }
+});
+
 test("bariátrica: pinta o carimbo certo, avisa a altura e segue o tema", { skip: semNavegador }, async () => {
   const c = await abrirCom("cirurgia bariátrica", { contexto: { theme: "dark" } });
   assert.equal(await c.quadro.locator("svg[role=img]").getAttribute("aria-label"), "Carimbo: na lista, com regra");
