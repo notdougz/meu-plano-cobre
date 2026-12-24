@@ -1,0 +1,4 @@
+Archivo: Omnibus-Type, SIL Open Font License 1.1
+Courier Prime: Quote-Unquote Apps, SIL Open Font License 1.1
+Homemade Apple: Font Diner, Apache License 2.0
+Arquivos do pacote Fontsource, só com as letras do alfabeto latino.
