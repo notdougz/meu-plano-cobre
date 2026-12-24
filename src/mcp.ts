@@ -54,7 +54,7 @@ const item = z.object({
   regra: z.object({ numero: z.string(), titulo: z.string(), pagina: z.number(), atual: z.boolean(), url: z.string() }).optional(),
   valeDesde: z.string().optional(),
   excecao: z.string().optional(),
-  prazo: prazo.optional().describe("dias úteis para o plano marcar"),
+  prazo: prazo.optional().describe("dias úteis para o atendimento acontecer, contados do pedido"),
   carencia: prazo.optional().describe("dias corridos de espera de quem acabou de contratar, no máximo"),
   palavras: z.array(palavra).describe("o nome técnico aberto em pedaços"),
 });
@@ -260,7 +260,7 @@ Faça nesta ordem:
 1. Consulte a lista oficial. Se houver regra, leia inteira e me pergunte o que falta saber para dizer se eu me encaixo.
 2. Diga com franqueza se a negativa parece certa ou errada, e por quê. Fora da lista não é o fim: há decisões do Supremo e do STJ com critérios. Se a resposta trouxer critérios, me pergunte um por um.
 3. Se parecer errada, escreva um pedido de reanálise para a ouvidoria do plano, curto e educado, com o nome oficial do procedimento, o código TUSS, o número da regra e a página, ou a decisão da Justiça e os critérios que eu preencho. Deixe [colchetes] onde vão os meus dados. Não invente dado meu.
-4. Diga meus prazos. Pela RN 623/2024 da ANS, o plano tem que dizer sim ou não em até 5 dias úteis, ou 10 se for alta complexidade ou internação marcada, e na hora se for urgência. E toda negativa tem que vir por escrito, mesmo sem eu pedir.
+4. Diga meus prazos. Pela RN 623/2024 da ANS, o plano tem que dizer sim ou não em até 5 dias úteis, ou 10 se for alta complexidade ou internação marcada, e na hora se for urgência. Se o prazo do atendimento for menor que isso (exame de laboratório, 3 dias úteis), a resposta tem que sair dentro dele. E toda negativa tem que vir por escrito, mesmo sem eu pedir.
 5. Termine com o que fazer se não responderem: reclamar na ANS pelo site ou pelo 0800 701 9656, com o número do protocolo do plano.`;
 
 export const sobre = () => ({

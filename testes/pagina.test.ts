@@ -128,6 +128,9 @@ test("a mensagem para o plano leva os mesmos critérios da decisão, e diz qual 
   assert.match(plastica, /Tema 1\.069/);
   assert.match(plastica, /não é estética/);
   assert.match(carta(perguntar("cirurgia bariátrica")), /Diretriz de Utilização nº 27 .*página 30/);
+  // o plano não pode levar mais tempo para responder do que tem para atender
+  assert.match(carta(perguntar("hemograma")), /resposta precisa sair em até 3 dias úteis.*atendimento precisa acontecer em até 3 dias úteis/);
+  assert.match(carta(perguntar("ressonância do joelho")), /resposta precisa sair em até 10 dias úteis.*atendimento precisa acontecer em até 21 dias úteis/);
 });
 
 test("sem base, sem mensagem pronta: urgência, sintoma, dúvida e o que a lei deixa de fora", () => {

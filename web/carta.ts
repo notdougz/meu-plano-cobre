@@ -24,12 +24,13 @@ function daLista(item: ItemPublico): string[] {
   const regra = item.regra
     ? `A cobertura segue a Diretriz de Utilização nº ${item.regra.numero} (Anexo II da mesma norma, página ${item.regra.pagina}), e o pedido médico explica por que o meu caso se encaixa nela.`
     : "Para ele, a ANS não criou condição extra.";
-  // RN 623/2024: 10 dias úteis para alta complexidade e internação marcada, 5 para o resto
-  const demorado = item.prazo?.dias === 21;
+  // RN 623/2024: 10 dias úteis para alta complexidade e internação marcada, 5 para o resto. Quando o atendimento tem
+  // que acontecer antes disso, como em exame de laboratório, a resposta sai dentro do prazo dele (art. 12, § 1º)
+  const resposta = Math.min(item.prazo?.dias === 21 ? 10 : 5, item.prazo?.dias ?? Infinity);
   return [
     pedido(item),
     `O procedimento está no Rol da ANS (RN 465/2021, Anexo I), que é a lista de cobertura obrigatória. ${regra}`,
-    `${PRAZO} ${demorado ? "10" : "5"} dias úteis, ou na hora se for urgência. ${NEGATIVA}${
+    `${PRAZO} ${resposta} dias úteis, ou na hora se for urgência. ${NEGATIVA}${
       item.prazo ? ` E o atendimento precisa acontecer em até ${item.prazo.dias} dias úteis, contados deste pedido (prazos máximos de atendimento da ANS).` : ""
     }`,
   ];
