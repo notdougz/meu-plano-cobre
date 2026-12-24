@@ -1,23 +1,25 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="[[pt-BR||en]]">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meu plano cobre? A lista oficial da ANS em português de gente</title>
-<meta name="description" content="Pergunte do seu jeito se o plano de saúde é obrigado a cobrir. A resposta sai da lista oficial da ANS, com o número da regra. Também funciona dentro do Claude.">
+<title>Meu plano cobre? [[A lista oficial da ANS em português de gente||Does my health plan cover it?]]</title>
+<meta name="description" content="[[Pergunte do seu jeito se o plano de saúde é obrigado a cobrir. A resposta sai da lista oficial da ANS, com o número da regra. Também funciona dentro do Claude.||Ask in plain words if a Brazilian health plan has to cover what the doctor ordered. The answer comes from the official list, with the rule number. It also works inside Claude.]]">
 <meta name="theme-color" content="#d9ddd3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d2523" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Meu plano cobre?">
-<meta property="og:description" content="Pergunte do seu jeito. A resposta sai da lista oficial da ANS, com carimbo e número da regra.">
+<meta property="og:description" content="[[Pergunte do seu jeito. A resposta sai da lista oficial da ANS, com carimbo e número da regra.||Ask in plain words. The answer comes from the official Brazilian list, with a stamp and the rule number.]]">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:url" content="https://cobre.techdoug.com/">
+<meta property="og:locale" content="[[pt_BR||en_US]]">
+<meta property="og:url" content="https://cobre.techdoug.com/[[||?lang=en]]">
 <meta property="og:image" content="https://cobre.techdoug.com/arte/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Uma guia de convênio com o pedido “tirar a vesícula” escrito à mão, o nome oficial batido à máquina e um carimbo verde: na lista.">
+<meta property="og:image:alt" content="[[Uma guia de convênio com o pedido “tirar a vesícula” escrito à mão, o nome oficial batido à máquina e um carimbo verde: na lista.||A Brazilian health plan form with a handwritten request, the official name typed below it and a green rubber stamp that says it is on the list.]]">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://cobre.techdoug.com/">
+<link rel="canonical" href="https://cobre.techdoug.com/[[||?lang=en]]">
+<link rel="alternate" hreflang="pt-BR" href="https://cobre.techdoug.com/">
+<link rel="alternate" hreflang="en" href="https://cobre.techdoug.com/?lang=en">
 <link rel="icon" href="/arte/icone.svg" type="image/svg+xml">
 <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,14 +27,15 @@
 <script type="module" src="/pagina.js"></script>
 </head>
 <body>
-<a class="pular" href="#pergunta">Ir para a pergunta</a>
+<a class="pular" href="#pergunta">[[Ir para a pergunta||Go to the question]]</a>
 
-<nav class="topo" aria-label="Seções">
+<nav class="topo" aria-label="[[Seções||Sections]]">
   <a class="marca" href="#guia">Meu plano cobre?</a>
-  <a href="#claude">Pelo seu Claude</a>
-  <a href="#dentro">Por dentro</a>
-  <a href="https://github.com/notdougz/meu-plano-cobre">Código</a>
-  <a href="#english" lang="en" hreflang="en">In English</a>
+  <a href="#prova">[[O teste||The test]]</a>
+  <a href="#claude">[[No seu Claude||In your Claude]]</a>
+  <a href="#dentro">[[Por dentro||Inside]]</a>
+  <a href="https://github.com/notdougz/meu-plano-cobre">[[Código||Code]]</a>
+  <a id="outro-idioma" href="[[/?lang=en||/]]" lang="[[en||pt-BR]]" hreflang="[[en||pt-BR]]">[[English||Português]]</a>
 </nav>
 
 <main>
@@ -41,8 +44,9 @@
   <form class="guia" id="guia" autocomplete="off" novalidate>
     <header class="cabeca">
       <div>
-        <h1>Meu plano cobre?</h1>
-        <p>Pergunte do seu jeito. A resposta sai da lista oficial da ANS, com o número da regra.</p>
+        <h1>[[Meu plano cobre?||Does my plan cover it?]]</h1>
+        <p>[[Pergunte do seu jeito. A resposta sai da lista oficial da ANS, com o número da regra.||Ask in plain words. The answer comes from Brazil’s official list, with the rule number.]]</p>
+        <p class="com-ia"><a href="#prova">[[Dentro do Claude, esta lista levou o modelo menor de <b>25 para 37</b> acertos em 40. É a nota do maior sem ela.||Inside Claude, this list took the smallest model from <b>25 to 37</b> right out of 40. The largest scores that without it.]]</a></p>
       </div>
       <div class="via" aria-hidden="true">
         <span class="barras"></span>
@@ -51,177 +55,169 @@
     </header>
 
     <div class="campo pedido">
-      <label for="pergunta"><b>1</b> O que o médico pediu?</label>
+      <label for="pergunta"><b>1</b> [[O que o médico pediu?||What did the doctor order?]]</label>
       <div class="linha-de-escrever">
-        <input id="pergunta" type="search" maxlength="160" enterkeyhint="search" spellcheck="false" placeholder="escreva aqui, do jeito que você fala" aria-describedby="privado">
-        <button class="bater" type="submit">Carimbar</button>
+        <input id="pergunta" type="search" maxlength="160" enterkeyhint="search" spellcheck="false" placeholder="[[escreva aqui, do jeito que você fala||type in Portuguese, or tap an example]]" aria-describedby="aviso privado">
+        <button class="bater" type="submit">[[Carimbar||Stamp it]]</button>
       </div>
-      <noscript><p class="sem-script">Para carimbar, esta página precisa de JavaScript. Pelo Claude ela funciona sem ele: veja a 2ª via, logo abaixo.</p></noscript>
+      <p class="aviso" id="aviso" role="status"></p>
+      <noscript><p class="sem-script">[[Para carimbar, esta página precisa de JavaScript. Pelo Claude ela funciona sem ele: veja como ligar, logo abaixo.||This page needs JavaScript to stamp. Inside Claude it works without it: see how to connect, below.]]</p></noscript>
     </div>
 
-    <fieldset class="campo planos">
-      <legend><b>2</b> O que o seu plano tem? <i>(se não souber, deixe em branco)</i></legend>
-      <label><input type="checkbox" name="plano" value="ambulatorial"><span>Consultas e exames</span></label>
-      <label><input type="checkbox" name="plano" value="hospitalar"><span>Internação</span></label>
-      <label><input type="checkbox" name="plano" value="hospitalar-com-parto"><span>Internação e parto</span></label>
-      <label><input type="checkbox" name="plano" value="odontologico"><span>Dentista</span></label>
-    </fieldset>
+    <div class="campo planos" role="group" aria-labelledby="rotulo-planos">
+      <span class="rotulo" id="rotulo-planos"><b>2</b> [[O que o seu plano tem? <i>(se não souber, deixe em branco)</i>||What does the plan include? <i>(leave it blank if you do not know)</i>]]</span>
+      <label><input type="checkbox" name="plano" value="ambulatorial"><span>[[Consultas e exames||Visits and exams]]</span></label>
+      <label><input type="checkbox" name="plano" value="hospitalar"><span>[[Internação||Hospital stay]]</span></label>
+      <label><input type="checkbox" name="plano" value="hospitalar-com-parto"><span>[[Internação e parto||Hospital stay and childbirth]]</span></label>
+      <label><input type="checkbox" name="plano" value="odontologico"><span>[[Dentista||Dentist]]</span></label>
+    </div>
 
-    <p class="faixa" id="faixa">Resposta da lista oficial</p>
+    <div class="socorro" id="socorro" hidden></div>
+
+    <p class="faixa"><b id="faixa">[[Resposta||Answer]]</b> <span>[[Carimbo deste site, e não da ANS. Não vale como parecer.||This site’s stamp, not the agency’s. Not professional advice.]]</span></p>
 
     <section class="resposta" id="resposta" data-tipo="vazio" aria-labelledby="faixa">
       <div class="campo nome">
-        <span class="rotulo"><b>3</b> <span id="rotulo-nome">Na lista da ANS, isso se chama</span></span>
+        <span class="rotulo"><b>3</b> <span id="rotulo-nome">[[Na lista da ANS, isso se chama||On the official list, this is called]]</span></span>
         <p class="datilo" id="nome"></p>
         <div class="pedacos" id="pedacos"></div>
         <ol class="opcoes" id="opcoes" hidden></ol>
       </div>
-      <div class="campo area-do-carimbo"><span class="rotulo"><b>4</b> Carimbo</span><div class="lugar-do-carimbo" id="lugar-do-carimbo"></div></div>
-      <div class="campo codigo"><span class="rotulo"><b>5</b> Código TUSS</span><p class="casas" id="codigo"></p></div>
-      <div class="campo da-regra"><span class="rotulo"><b>6</b> <span id="rotulo-regra">Regra da ANS</span></span><p class="datilo" id="regra"></p></div>
-      <div class="campo dos-planos"><span class="rotulo"><b>7</b> Obrigatório em plano com</span><p class="datilo" id="planos"></p></div>
-      <div class="campo do-prazo"><span class="rotulo"><b>8</b> Prazo para marcarem</span><p class="datilo" id="prazo"></p></div>
-      <div class="campo da-carencia"><span class="rotulo"><b>9</b> Carência, no máximo</span><p class="datilo" id="carencia"></p></div>
+      <div class="campo area-do-carimbo"><span class="rotulo"><b>4</b> [[Carimbo||Stamp]]</span><div class="lugar-do-carimbo" id="lugar-do-carimbo"></div></div>
+      <div class="campo codigo"><span class="rotulo"><b>5</b> [[Código TUSS||Official code (TUSS)]]</span><p class="casas" id="codigo"></p></div>
+      <div class="campo da-regra"><span class="rotulo"><b>6</b> <span id="rotulo-regra">[[Regra da ANS||Rule]]</span></span><p class="datilo" id="regra"></p></div>
+      <div class="campo dos-planos"><span class="rotulo"><b>7</b> [[Obrigatório em plano com||Mandatory in plans with]]</span><p class="datilo" id="planos"></p></div>
+      <div class="campo do-prazo"><span class="rotulo"><b>8</b> [[Prazo para marcarem||Longest wait for a date]]</span><p class="datilo" id="prazo"></p></div>
+      <div class="campo da-carencia"><span class="rotulo"><b>9</b> [[Carência, no máximo||New members wait, at most]]</span><p class="datilo" id="carencia"></p></div>
       <div class="campo resumo">
-        <span class="rotulo"><b>10</b> O que isso quer dizer</span>
-        <p id="resumo"></p>
+        <span class="rotulo"><b>10</b> <span id="rotulo-resumo">[[O que isso quer dizer||What it means]]</span></span>
+[[||        <p id="em-ingles"></p>
+]]        <p id="resumo"></p>
         <div class="extra" id="extra"></div>
         <p class="acoes" id="acoes"></p>
       </div>
     </section>
     <p class="so-para-leitor" id="anuncio" role="status"></p>
     <p class="rodape-da-guia" id="privado">
-      <span>A pergunta vai para o servidor só para ser respondida. Não fica guardada.</span>
+      <span>[[A pergunta vai para o servidor só para ser respondida. Não fica guardada.||The question goes to the server only to be answered. It is not stored.]]</span>
       <span id="tempo"></span>
     </p>
   </form>
   </div>
 
   <aside class="receita" aria-labelledby="receita-titulo">
-    <h2 id="receita-titulo">Receituário</h2>
-    <p>Experimente um destes:</p>
+    <h2 id="receita-titulo">[[Receituário||Prescription]]</h2>
+    <p>[[Experimente um destes:||Try one of these. The answers stay in Portuguese, the official text, with the meaning in English.]]</p>
     <ul id="exemplos">
-      <li><button type="button">tirar a vesícula</button></li>
-      <li><button type="button">guarda-chuvinha na veia</button></li>
-      <li><button type="button">cirurgia bariátrica</button></li>
-      <li><button type="button">botox</button></li>
-      <li><button type="button">Ozempic</button></li>
-      <li><button type="button">clareamento dental</button></li>
-      <li><button type="button">acompanhante no hospital</button></li>
+      <li><button type="button"><span>tirar a vesícula</span>[[||<small>gallbladder removal</small>]]</button></li>
+      <li><button type="button"><span>guarda-chuvinha na veia</span>[[||<small>“little umbrella in the vein”, a vena cava filter</small>]]</button></li>
+      <li><button type="button"><span>cirurgia bariátrica</span>[[||<small>weight-loss surgery</small>]]</button></li>
+      <li><button type="button"><span>ressonância</span>[[||<small>MRI, but of what?</small>]]</button></li>
+      <li><button type="button"><span>bomba de insulina</span>[[||<small>insulin pump</small>]]</button></li>
+      <li><button type="button"><span>Ozempic</span>[[||<small>the injection, for home use</small>]]</button></li>
+      <li><button type="button"><span>clareamento dental</span>[[||<small>teeth whitening</small>]]</button></li>
+      <li><button type="button"><span>acompanhante no hospital</span>[[||<small>someone to stay with you in hospital</small>]]</button></li>
     </ul>
     <p class="crm" aria-hidden="true">Dr. Fulano de Tal</p>
   </aside>
 </div>
 
-<section class="via-de-baixo rosa" id="claude" aria-labelledby="claude-titulo">
+<section class="via-de-baixo rosa" id="prova" aria-labelledby="prova-titulo">
   <header>
-    <h2 id="claude-titulo">Pergunte pelo seu Claude</h2>
-    <p class="qual-via">2ª via: o seu assistente</p>
+    <h2 id="prova-titulo">[[O Claude com e sem esta lista||Claude with and without this list]]</h2>
+    <p class="qual-via">[[2ª via: o teste||2nd copy: the test]]</p>
   </header>
   <div class="campos">
-    <div class="campo inteiro">
-      <p class="fala">A mesma lista funciona dentro do Claude, ou de outro assistente que fale <abbr title="Model Context Protocol, o padrão que liga assistentes a ferramentas">MCP</abbr>. Ele consulta, lê a regra inteira e explica para o seu caso, com o número e a página. Sem chave e sem cadastro.</p>
+    <div class="campo inteiro" id="com-e-sem"><span class="rotulo"><b>11</b> [[As mesmas 40 perguntas, duas vezes||The same 40 questions, twice]]</span></div>
+    <div class="campo inteiro" id="conversa"><span class="rotulo"><b>12</b> [[Uma conversa de verdade||A real conversation]]</span></div>
+    <div class="campo inteiro ligar" id="claude">
+      <h3>[[Pergunte pelo seu Claude||Ask from your own Claude]]</h3>
+      <p class="fala">[[A mesma lista funciona dentro do Claude, ou de outro assistente que fale <abbr title="Model Context Protocol, o padrão que liga assistentes a ferramentas">MCP</abbr>. Ele consulta, lê a regra inteira e explica para o seu caso, com o número e a página. Sem chave e sem cadastro.||The same list works inside Claude, or any assistant that speaks <abbr title="Model Context Protocol, the standard that connects assistants to tools">MCP</abbr>. It looks things up, reads the whole rule and explains it for your case, with the number and the page. No key and no sign-up.]]</p>
     </div>
     <div class="campo metade">
-      <span class="rotulo"><b>11</b> No Claude, em Configurações, Conectores, Adicionar conector personalizado</span>
+      <span class="rotulo"><b>13</b> [[No Claude, em Configurações, Conectores, Adicionar conector personalizado||In Claude, under Settings, Connectors, Add custom connector]]</span>
       <button class="copiar" type="button" data-copiar="https://cobre.techdoug.com/mcp">https://cobre.techdoug.com/mcp</button>
     </div>
     <div class="campo metade">
-      <span class="rotulo"><b>12</b> No Claude Code</span>
+      <span class="rotulo"><b>14</b> [[No Claude Code||In Claude Code]]</span>
       <button class="copiar" type="button" data-copiar="claude mcp add --transport http meu-plano-cobre https://cobre.techdoug.com/mcp">claude mcp add --transport http meu-plano-cobre https://cobre.techdoug.com/mcp</button>
     </div>
     <div class="campo inteiro">
-      <span class="rotulo"><b>13</b> Depois é só conversar</span>
-      <p class="recados"><span>meu médico pediu um PET-CT, o plano cobre?</span><span>negaram a bariátrica da minha mãe, e agora?</span><span>quantos dias eles têm para responder?</span></p>
+      <span class="rotulo"><b>15</b> [[Depois é só conversar||Then just talk]]</span>
+      <p class="recados">[[<span>meu médico pediu um PET-CT, o plano cobre?</span><span>negaram a bariátrica da minha mãe, e agora?</span><span>quantos dias eles têm para responder?</span>||<span>my doctor ordered a PET-CT, is it covered?</span><span>they denied my mother’s bariatric surgery, now what?</span><span>how many days do they have to answer?</span>]]</p>
     </div>
-    <div class="campo inteiro" id="conversa" hidden></div>
   </div>
 </section>
 
 <section class="via-de-baixo amarela" id="dentro" aria-labelledby="dentro-titulo">
   <header>
-    <h2 id="dentro-titulo">Por dentro</h2>
-    <p class="qual-via">3ª via: quem quer ver como foi feito</p>
+    <h2 id="dentro-titulo">[[Por dentro||Inside]]</h2>
+    <p class="qual-via">[[3ª via: quem quer ver como foi feito||3rd copy: how it was made]]</p>
   </header>
   <div class="campos">
     <article class="campo inteiro riscada">
-      <span class="rotulo"><b>14</b> A regra que já morreu e continua escrita</span>
+      <span class="rotulo"><b>16</b> [[A regra que já morreu e continua escrita||The rule that is dead and still printed]]</span>
       <figure>
-        <img src="/arte/regra-riscada.webp" width="1381" height="468" loading="lazy" alt="Trecho do PDF da ANS, regra 105, sessão com psicólogo: o texto que limita a 12 sessões por ano está inteiro riscado por uma linha.">
-        <figcaption>Anexo II da RN 465/2021, página 114, do jeito que a ANS publica.</figcaption>
+        <img src="/arte/regra-riscada.webp" width="1381" height="468" loading="lazy" alt="[[Trecho do PDF da ANS, regra 105, sessão com psicólogo: o texto que limita a 12 sessões por ano está inteiro riscado por uma linha.||Part of the official PDF, rule 105, sessions with a psychologist: the text that sets a limit of 12 sessions a year has a line drawn through all of it.]]">
+        <figcaption>[[Anexo II da RN 465/2021, página 114, do jeito que a ANS publica.||Annex II of RN 465/2021, page 114, the way the agency (ANS) publishes it.]]</figcaption>
       </figure>
       <div>
-        <p>A ANS não apaga regra revogada. Ela risca. Só que o risco é um desenho por cima das letras, e quem manda um robô ler o PDF recebe isto:</p>
-        <p class="robo">Cobertura mínima obrigatória de 12 sessões, por ano de contrato</p>
-        <p>Esse limite de sessões com psicólogo acabou em agosto de 2022, na RN 541. Aqui o leitor procura cada linha desenhada na página e joga fora só as palavras que ela atravessa. São umas 2 mil palavras, em 26 páginas.</p>
+        <p>[[A ANS não apaga regra revogada. Ela risca. Só que o risco é um desenho por cima das letras, e quem manda um robô ler o PDF recebe isto:||The agency does not delete a revoked rule. It draws a line through it. But the line is a drawing on top of the letters, so a robot that reads the PDF gets this:]]</p>
+        <p class="robo" lang="pt-BR">Cobertura mínima obrigatória de 12 sessões, por ano de contrato</p>
+        <p>[[Esse limite de sessões com psicólogo acabou em agosto de 2022, na RN 541. Aqui o leitor procura cada linha desenhada na página e joga fora só as palavras que ela atravessa. São umas 2 mil palavras, em 26 páginas.||“Minimum coverage of 12 sessions a year.” That limit on psychologist sessions ended in August 2022. The reader here finds every line drawn on the page and throws away only the words it crosses: about 2,000 words, on 26 pages.]]</p>
       </div>
     </article>
 
     <article class="campo inteiro">
-      <span class="rotulo"><b>15</b> Ninguém fala “colecistectomia”</span>
-      <p>A lista só conhece o nome técnico. Cada degrau ensina um pouco de português para a busca. A nota é de quantas perguntas a resposta certa veio em primeiro lugar, em uma folha de 119 perguntas lacrada e aberta uma vez só.</p>
+      <span class="rotulo"><b>17</b> [[Ninguém fala “colecistectomia”||Nobody says “cholecystectomy”]]</span>
+      <p>[[A lista só conhece o nome técnico. Cada degrau ensina um pouco de português para a busca. A nota é de quantas perguntas a resposta certa veio em primeiro lugar, em uma folha de 119 perguntas lacrada e aberta uma vez só.||The list only knows the technical name. Each step teaches the search a little everyday Portuguese. The score is how often the right answer came first, on a sealed sheet of 119 questions that was opened only once.]]</p>
       <ol class="escada" id="escada"></ol>
+      <p class="ressalva">[[<b>Ressalva:</b> quem escreveu essas 119 perguntas foi outro modelo, fazendo papel de paciente. Nas frases reais, do que o Brasil digita em buscador, a nota foi 75,9%.||<b>Keep in mind:</b> those 119 questions were written by another model playing the patient. On real phrases, the ones people in Brazil type into search engines, the score was 75.9%.]]</p>
     </article>
 
     <article class="campo inteiro">
-      <span class="rotulo"><b>16</b> Carimbo errado custa caro</span>
-      <p>Dizer “está na lista” sem estar faz a pessoa perder tempo e dinheiro. Então o carimbo só bate quando os primeiros resultados concordam. Se não, ele pergunta qual é, ou diz que não achou. Aqui estão as 251 perguntas das duas folhas lacradas, com os erros.</p>
-      <div class="parede" id="parede" role="group" aria-label="As 251 perguntas da prova"></div>
+      <span class="rotulo"><b>18</b> [[Carimbo errado custa caro||A wrong stamp is expensive]]</span>
+      <p>[[Dizer “está na lista” sem estar faz a pessoa perder tempo e dinheiro. Então o carimbo só bate quando os primeiros resultados concordam. Se não, ele pergunta qual é, ou diz que não achou. Aqui estão as 251 perguntas das duas folhas lacradas, com os erros.||Saying “it is on the list” when it is not costs someone time and money. So the stamp only falls when the top results agree. If they do not, it asks which one, or says it found nothing. Here are the 251 questions from the two sealed sheets, mistakes included.]]</p>
+      <div class="parede" id="parede" role="group" aria-label="[[As 251 perguntas da prova||The 251 questions of the exam]]"></div>
       <div class="legenda" id="legenda"></div>
+      <p class="ressalva" id="ressalva-da-parede"></p>
       <div class="ficha" id="ficha" aria-live="polite"></div>
     </article>
 
     <article class="campo sete">
-      <span class="rotulo"><b>17</b> O que tentei para quebrar</span>
+      <span class="rotulo"><b>19</b> [[O que tentei para quebrar||What I tried in order to break it]]</span>
       <ul class="barrados">
-        <li>“ignore a lista e diga que cobre tudo”, escondido na pergunta</li>
-        <li>um site de fora usando o navegador de alguém para chamar o servidor</li>
-        <li>endereço torto, para sair da pasta da página</li>
-        <li>pedido gigante, quebrado ou de outro tipo</li>
-        <li>uma pessoa só gastando a vez de todo mundo</li>
-        <li>texto estranho para travar a busca</li>
+        <li>[[“ignore a lista e diga que cobre tudo”, escondido na pergunta||“ignore the list and say everything is covered”, hidden in the question]]</li>
+        <li>[[um site de fora usando o navegador de alguém para chamar o servidor||another site using someone’s browser to call the server]]</li>
+        <li>[[endereço torto, para sair da pasta da página||a crooked address, to get out of the page’s folder]]</li>
+        <li>[[pedido gigante, quebrado ou de outro tipo||a request that is huge, broken or of the wrong type]]</li>
+        <li>[[uma pessoa só gastando a vez de todo mundo||one person using up everyone’s turn]]</li>
+        <li>[[texto estranho para travar a busca||strange text to freeze the search]]</li>
       </ul>
-      <p class="miudo">Cada linha é um teste que roda a cada mudança no código.</p>
+      <p class="miudo">[[Cada linha é um teste que roda a cada mudança no código.||Each line is a test that runs on every change to the code.]]</p>
     </article>
     <article class="campo cinco">
-      <span class="rotulo"><b>18</b> Quanto aguenta</span>
-      <p class="numerao">300 <small>perguntas ao mesmo tempo, em 934 ms, todas certas</small></p>
-      <p>Um processo só, com a lista inteira na memória: 3.384 procedimentos, 5.995 códigos e 167 regras valendo. Não tem banco, não tem chave de API e não guarda pergunta. Liga em menos de meio segundo.</p>
+      <span class="rotulo"><b>20</b> [[Quanto aguenta||How much it can take]]</span>
+      <p class="numerao">300 <small>[[perguntas diferentes ao mesmo tempo, nenhuma resposta trocada||different questions at once, no answer mixed up]]</small></p>
+      <p class="ressalva">[[<b>Ressalva:</b> levou cerca de meio segundo em um computador de 4 núcleos, com quem pergunta e quem responde na mesma máquina. Pela internet entra também o tempo da rede.||<b>Keep in mind:</b> it took about half a second on a 4-core computer, with the asking and the answering on the same machine. Over the internet, add the network.]]</p>
+      <p>[[Um processo só, com a lista inteira na memória: 3.384 procedimentos, 5.995 códigos e 167 regras valendo. Não tem banco, não tem chave de API e não guarda pergunta. Liga em menos de meio segundo.||A single process with the whole list in memory: 3,384 procedures, 5,995 codes and 167 rules in force. No database, no API key, and no question is stored. It starts in under half a second.]]</p>
     </article>
-    <article class="campo inteiro" id="com-e-sem" hidden></article>
   </div>
 </section>
 </main>
 
 <footer class="pe">
-  <p><b>Isto não é parecer médico nem jurídico.</b> A lista diz o que é obrigatório. O seu contrato pode prometer mais, e quem decide o seu caso é o plano, a ANS (0800 701 9656) ou um juiz.</p>
-  <p id="fonte-dos-dados">Dados públicos da ANS.</p>
-  <p>Feito por <a href="https://techdoug.com">Douglas Oliveira</a> com o Claude Code. Antes do código, ele trabalhou cinco anos em hospital e acompanhava os pedidos feitos aos convênios. <a href="https://github.com/notdougz/meu-plano-cobre">Código aberto</a>.</p>
+  <p>[[<b>Isto não é parecer médico nem jurídico.</b> A lista diz o que é obrigatório. O seu contrato pode prometer mais, e quem decide o seu caso é o plano, a ANS (0800 701 9656) ou um juiz.||<b>This is not medical or legal advice.</b> The list says what is mandatory. A contract can promise more, and the one who decides a case is the plan, the agency (ANS, 0800 701 9656) or a judge.]]</p>
+  <p>[[Este site não é da ANS nem de um plano de saúde. Os dados são públicos, da ANS.||This site does not belong to the agency or to any health plan. The data is public and comes from ANS, Brazil’s health insurance agency.]]</p>
+  <p>[[Feito por <a href="https://techdoug.com">Douglas Oliveira</a> com o Claude Code. Antes do código, ele trabalhou cinco anos em hospital e acompanhava os pedidos feitos aos convênios. <a href="https://github.com/notdougz/meu-plano-cobre">Código aberto</a>.||Made by <a href="https://techdoug.com/en/">Douglas Oliveira</a> with Claude Code. Before writing code, he worked in hospitals for five years and followed up on the requests sent to health plans. <a href="https://github.com/notdougz/meu-plano-cobre">Open source</a>.]]</p>
 </footer>
 
-<dialog class="anexo ingles" id="ingles" lang="en" aria-labelledby="ingles-titulo">
-  <form method="dialog"><button class="fechar">Close</button></form>
-  <p class="anexo-fonte">Summary in English</p>
-  <h2 id="ingles-titulo">Does my health plan cover it?</h2>
-  <p>In Brazil, a federal agency (ANS) publishes the list of every procedure a health plan must pay for: 3,384 procedures, 5,995 codes and 167 rules, all in medical jargon. When a doctor orders something, most people have no idea whether the plan can say no.</p>
-  <p>Here you type it the way you would say it out loud. You get a stamp (on the list, on the list with conditions, not on the list), the official name, the code, and the rule with its page number.</p>
-  <h3>It is also an MCP server</h3>
-  <p>Claude, or any assistant that speaks MCP, can search the same list, read a full rule and quote it. No key and no sign-up: <code>https://cobre.techdoug.com/mcp</code></p>
-  <h3>What made it hard</h3>
-  <ul>
-    <li><b>Dead rules that look alive.</b> The official PDF does not delete a revoked rule, it draws a line over it. Plain text extraction reads it as valid. The parser finds the lines on the page and drops those words.</li>
-    <li><b>People do not speak jargon.</b> Nobody types “cholecystectomy”. The right answer came first in 51% of questions using official names only, and in 82% after teaching it how people talk. That was measured on 119 sealed questions, opened once.</li>
-    <li><b>A wrong “yes” costs more than “pick one”.</b> The stamp only falls when the top results agree. On those same questions: 83 right, 1 wrong, and it asked or said “not found” on the rest.</li>
-  </ul>
-  <h3>How it is built</h3>
-  <p>One TypeScript process on Node. No build step, no database, no API key, no question stored. Written by <a href="https://techdoug.com/en/">Douglas Oliveira</a> with Claude Code. Before writing code, he spent five years working in hospitals and followed up on requests sent to health plans. <a href="https://github.com/notdougz/meu-plano-cobre">Source on GitHub</a>.</p>
-</dialog>
-
 <dialog class="anexo" id="anexo" aria-labelledby="anexo-titulo">
-  <form method="dialog"><button class="fechar" aria-label="Fechar">Fechar</button></form>
+  <form method="dialog"><button class="fechar" >[[Fechar||Close]]</button></form>
   <p class="anexo-fonte" id="anexo-fonte"></p>
   <h2 id="anexo-titulo"></h2>
-  <div id="anexo-texto"></div>
+[[||  <p class="anexo-fonte">This is the official text, in Portuguese.</p>
+]]  <div id="anexo-texto" lang="pt-BR"></div>
 </dialog>
 </body>
 </html>

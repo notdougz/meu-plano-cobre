@@ -18,6 +18,7 @@ import { montarCartao } from "./cartao.ts";
 import { Cobertura, PLANOS, type Plano } from "./cobertura.ts";
 import { fala, frequencia, rol } from "./dados.ts";
 import { paginaDaDiretriz } from "./diretriz.ts";
+import { emIdioma } from "./idioma.ts";
 import { Limite } from "./limite.ts";
 import { criarMcp, sobre } from "./mcp.ts";
 import { publicar } from "./resposta.ts";
@@ -64,6 +65,15 @@ interface Arquivo {
   etag: string;
 }
 
+/** A página em inglês não tem caminho próprio: é a mesma, pedida com ?lang=en. */
+const EM_INGLES = "/?lang=en";
+
+function guardado(corpo: Buffer, tipo: string): Arquivo {
+  const arquivo: Arquivo = { corpo, tipo, etag: `"${createHash("sha256").update(corpo).digest("base64url").slice(0, 16)}"` };
+  if (/^text|json|svg/.test(tipo) && corpo.length > 1024) arquivo.menor = brotliCompressSync(corpo, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } });
+  return arquivo;
+}
+
 /** Lê a pasta da página uma vez. O TypeScript do navegador perde os tipos aqui, sem build. */
 function carregarPagina(pasta: string): Map<string, Arquivo> {
   const arquivos = new Map<string, Arquivo>();
@@ -81,10 +91,11 @@ function carregarPagina(pasta: string): Map<string, Arquivo> {
     }
     const tipo = TIPOS[ext];
     if (!tipo) continue;
-    const arquivo: Arquivo = { corpo, tipo, etag: `"${createHash("sha256").update(corpo).digest("base64url").slice(0, 16)}"` };
-    if (/^text|json|svg/.test(tipo) && corpo.length > 1024) arquivo.menor = brotliCompressSync(corpo, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } });
-    arquivos.set(caminho, arquivo);
-    if (caminho.endsWith("/index.html")) arquivos.set(caminho.slice(0, -"index.html".length), arquivo);
+    if (caminho === "/index.html") {
+      const html = corpo.toString("utf8");
+      const [pt, en] = [guardado(Buffer.from(emIdioma(html, "pt")), tipo), guardado(Buffer.from(emIdioma(html, "en")), tipo)];
+      arquivos.set("/", pt).set(caminho, pt).set(EM_INGLES, en);
+    } else arquivos.set(caminho, guardado(corpo, tipo));
   }
   return arquivos;
 }
@@ -213,7 +224,8 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalh
 
   const servidor = createServer(async (req, res) => {
     try {
-      const caminho = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+      const url = new URL(req.url ?? "/", "http://x");
+      const caminho = decodeURIComponent(url.pathname);
       if (caminho === "/saude") return responder(res, 200, { ok: true, node: process.version, lista: rol.versao.lista });
       if (caminho === "/mcp" || caminho.startsWith("/api/")) {
         const espera = (caminho === "/mcp" ? porAssistente : porPessoa).gastar(quemChama(req));
@@ -224,7 +236,7 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalh
         return void (await atenderMcp(req, res));
       }
       if (caminho.startsWith("/api/")) return await api(req, res, caminho);
-      return estatico(req, res, caminho);
+      return estatico(req, res, caminho === "/" && url.searchParams.get("lang") === "en" ? EM_INGLES : caminho);
     } catch (e) {
       // endereço quebrado ("%zz") cai aqui, e não merece linha de erro no registro
       if (!(e instanceof URIError)) console.error("erro ao responder:", e instanceof Error ? e.stack : e);

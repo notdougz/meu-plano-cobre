@@ -50,14 +50,26 @@
         "modelo": "Haiku",
         "sem": "A cirurgia refrativa a laser para miopia não está na lista da ANS e é considerada estética, então não há obrigação.",
         "com": "Miopia de 6 graus, estável há mais de 1 ano e com mais de 18 anos: a DUT 13 cobre a cirurgia Lasik ou PRK, desde que os critérios da regra sejam atendidos.",
-        "verdade": "está na lista, na regra 13. Miopia de 5 a 10 graus, estável há pelo menos 1 ano, para maior de 18 anos."
+        "verdade": "está na lista, na regra 13. Miopia de 5 a 10 graus, estável há pelo menos 1 ano, para maior de 18 anos.",
+        "en": {
+          "pergunta": "I am 28 and my nearsightedness is 6 diopters, stable for two years. The eye doctor recommended laser surgery, Lasik. Does the plan have to cover it?",
+          "sem": "Laser refractive surgery for nearsightedness is not on the ANS list and is considered cosmetic, so there is no obligation.",
+          "com": "Nearsightedness of 6 diopters, stable for more than 1 year, over 18 years old: DUT 13 covers Lasik or PRK, as long as the criteria of the rule are met.",
+          "verdade": "on the list, under rule 13. Nearsightedness from 5 to 10 diopters, stable for at least 1 year, for people over 18."
+        }
       },
       {
         "pergunta": "Apareceram umas bolinhas amarelas de gordura na minha pálpebra. O médico disse que é xantelasma e que dá para tirar com uma cirurgia pequena. O plano cobre a retirada?",
         "modelo": "Opus",
         "sem": "Sim: a retirada de xantelasma da pálpebra está na lista.",
         "com": "Não: a retirada de xantelasma da pálpebra não está na lista da ANS.",
-        "verdade": "fora da lista. Na tabela de códigos ela é o 30301270, sem cobertura obrigatória."
+        "verdade": "fora da lista. Na tabela de códigos ela é o 30301270, sem cobertura obrigatória.",
+        "en": {
+          "pergunta": "Little yellow lumps of fat showed up on my eyelid. The doctor said it is xanthelasma and that a small surgery can remove it. Does the plan cover the removal?",
+          "sem": "Yes: the removal of xanthelasma from the eyelid is on the list.",
+          "com": "No: the removal of xanthelasma from the eyelid is not on the ANS list.",
+          "verdade": "not on the list. In the code table it is 30301270, with no mandatory coverage."
+        }
       }
     ]
   },
@@ -67,7 +79,8 @@
     "falas": [
       {
         "quem": "pessoa",
-        "texto": "Negaram a bariátrica da minha mãe. Ela tem 52 anos, IMC 38, diabetes, e faz acompanhamento para emagrecer há 3 anos. O plano dela é completo. E agora?"
+        "texto": "Negaram a bariátrica da minha mãe. Ela tem 52 anos, IMC 38, diabetes, e faz acompanhamento para emagrecer há 3 anos. O plano dela é completo. E agora?",
+        "en": "They denied my mother’s bariatric surgery. She is 52, BMI 38, has diabetes, and has been in treatment to lose weight for 3 years. Her plan is a full one. Now what?"
       },
       {
         "quem": "ferramenta",
@@ -89,7 +102,8 @@
       },
       {
         "quem": "claude",
-        "texto": "Sinto muito pela negativa. Pelo que você contou, sua mãe parece se encaixar na regra da ANS, então vale contestar.\n\nA bariátrica está na lista obrigatória, com condições: **regra 27, página 30** do Anexo II da RN 465/2021.\n\n**O que ela preenche**\n- Mais de 18 anos\n- IMC entre 35 e 39,9, com diabetes\n\n**O que falta confirmar**\n- **Tratamento sem resultado:** a regra pede pelo menos 2 anos de tratamento clínico que falhou. Os 3 anos ajudam, mas isso precisa estar no laudo.\n- **Impedimentos:** o médico precisa confirmar que ela não tem nenhum, como transtorno psiquiátrico não controlado ou doença grave do coração ou pulmão descompensada.\n- **Plano:** precisa incluir internação. \"Completo\" nem sempre garante isso.\n- **Carência:** até 180 dias. Pode chegar a 24 meses se a obesidade ou o diabetes já existia quando ela contratou.\n\n**Próximo passo**\n1. Peça ao plano a negativa por escrito, com o motivo.\n2. Peça ao médico um laudo com IMC, diabetes e o histórico do tratamento.\n3. Conteste no plano e anote o protocolo. Se mantiverem a negativa, ligue para a ANS: **0800 701 9656**.\n\nQuem decide o caso é o contrato e a ANS.\n\nQual motivo o plano deu?"
+        "texto": "Sinto muito pela negativa. Pelo que você contou, sua mãe parece se encaixar na regra da ANS, então vale contestar.\n\nA bariátrica está na lista obrigatória, com condições: **regra 27, página 30** do Anexo II da RN 465/2021.\n\n**O que ela preenche**\n- Mais de 18 anos\n- IMC entre 35 e 39,9, com diabetes\n\n**O que falta confirmar**\n- **Tratamento sem resultado:** a regra pede pelo menos 2 anos de tratamento clínico que falhou. Os 3 anos ajudam, mas isso precisa estar no laudo.\n- **Impedimentos:** o médico precisa confirmar que ela não tem nenhum, como transtorno psiquiátrico não controlado ou doença grave do coração ou pulmão descompensada.\n- **Plano:** precisa incluir internação. \"Completo\" nem sempre garante isso.\n- **Carência:** até 180 dias. Pode chegar a 24 meses se a obesidade ou o diabetes já existia quando ela contratou.\n\n**Próximo passo**\n1. Peça ao plano a negativa por escrito, com o motivo.\n2. Peça ao médico um laudo com IMC, diabetes e o histórico do tratamento.\n3. Conteste no plano e anote o protocolo. Se mantiverem a negativa, ligue para a ANS: **0800 701 9656**.\n\nQuem decide o caso é o contrato e a ANS.\n\nQual motivo o plano deu?",
+        "en": "I am sorry about the denial. From what you told me, your mother seems to meet the ANS rule, so it is worth contesting.\n\nBariatric surgery is on the mandatory list, with conditions: **rule 27, page 30** of Annex II of RN 465/2021.\n\n**What she already meets**\n- Over 18\n- BMI between 35 and 39.9, with diabetes\n\n**What still needs confirming**\n- **Treatment without results:** the rule asks for at least 2 years of clinical treatment that failed. The 3 years help, but this has to be in the doctor’s report.\n- **Contraindications:** the doctor has to confirm that she has none, such as an uncontrolled psychiatric disorder or a serious heart or lung disease that is not under control.\n- **Plan:** it has to include hospital stays. “Full” does not always guarantee that.\n- **Waiting period:** up to 180 days. It can reach 24 months if the obesity or the diabetes already existed when she signed up.\n\n**Next step**\n1. Ask the plan for the denial in writing, with the reason.\n2. Ask the doctor for a report with the BMI, the diabetes and the treatment history.\n3. Contest it with the plan and write down the protocol number. If they keep the denial, call the ANS: **0800 701 9656**.\n\nThe contract and the ANS are the ones who decide the case.\n\nWhat reason did the plan give?"
       }
     ]
   }

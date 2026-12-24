@@ -4,6 +4,7 @@ import { bater, type Batida } from "./carimbo.ts";
 import { carta } from "./carta.ts";
 import { montarPorDentro } from "./dentro.ts";
 import { $, comErro, emBranco, emFrase, preencher, type AoAgir } from "./guia.ts";
+import { t } from "./idioma.ts";
 import { abrirRegra } from "./regra.ts";
 
 type ComTempo = RespostaPublica & { ms: number };
@@ -29,7 +30,7 @@ function guardarNoEndereco(pergunta: string): void {
   const p = new URLSearchParams();
   if (pergunta) p.set("pergunta", pergunta);
   if (pergunta && planos().length) p.set("plano", planos().join(" "));
-  history.replaceState(null, "", pergunta ? `#${p}` : location.pathname);
+  history.replaceState(null, "", pergunta ? `#${p}` : location.pathname + location.search);
 }
 
 /** A folha carimbada sai de cima, como quem destaca a via, e a de baixo está limpa. */
@@ -65,20 +66,22 @@ function trocarFolha(): void {
 function carimbar(): void {
   clearTimeout(esperaCarimbo);
   if (!atual) return;
+  $("anuncio").textContent = emFrase(atual.r);
+  // quem está passando mal não precisa de carimbo
+  if (atual.r.certeza === "urgencia") return;
   batida?.parar();
   batida = bater(lugar, guia, atual.r.carimbo, atual.r.base.toUpperCase());
-  $("anuncio").textContent = emFrase(atual.r);
 }
 
 const agir: AoAgir = {
-  lerRegra: (numero) => void abrirRegra(numero),
-  async copiar(botao, item) {
+  lerRegra: (regra) => void abrirRegra(regra),
+  async copiar(botao, r) {
     const antes = botao.textContent;
     try {
-      await navigator.clipboard.writeText(carta(item));
-      botao.textContent = "Copiado, é só colar";
+      await navigator.clipboard.writeText(carta(r));
+      botao.textContent = t("Copiado, é só colar", "Copied, just paste it");
     } catch {
-      botao.textContent = "O navegador não deixou copiar";
+      botao.textContent = t("O navegador não deixou copiar", "The browser did not allow it");
     }
     setTimeout(() => (botao.textContent = antes), 2600);
   },
@@ -122,7 +125,7 @@ async function perguntar(depois?: () => void, item?: string): Promise<void> {
       const segundos = Number(r.headers.get("retry-after") ?? 3);
       trocarFolha();
       atual = undefined;
-      comErro(`Muita pergunta de uma vez só. Tento de novo sozinho em ${segundos} segundo${segundos === 1 ? "" : "s"}.`);
+      comErro(t(`Muita pergunta de uma vez só. Tento de novo sozinho em ${segundos} segundo${segundos === 1 ? "" : "s"}.`, `Too many questions at once. I will try again by myself in ${segundos} second${segundos === 1 ? "" : "s"}.`));
       esperaPergunta = window.setTimeout(() => void perguntar(depois, item), segundos * 1000 + 150);
       return;
     }
@@ -139,7 +142,12 @@ async function perguntar(depois?: () => void, item?: string): Promise<void> {
     if (meu.signal.aborted && !demorou) return;
     trocarFolha();
     atual = undefined;
-    comErro(navigator.onLine ? "Não consegui falar com o servidor agora. A lista continua lá: tente de novo em instantes." : "Você está sem internet. Quando voltar, é só tentar de novo.", () => void perguntar(carimbar, item));
+    comErro(
+        navigator.onLine
+          ? t("Não consegui falar com o servidor agora. A lista continua lá: tente de novo em instantes.", "I could not reach the server now. The list is still there: try again in a moment.")
+          : t("Você está sem internet. Quando voltar, é só tentar de novo.", "You are offline. When you are back, just try again."),
+      () => void perguntar(carimbar, item),
+    );
   } finally {
     clearTimeout(relogio);
   }
@@ -176,7 +184,9 @@ async function escrever(texto: string, porLetra: number): Promise<boolean> {
   return true;
 }
 
+const aviso = $("aviso");
 entrada.addEventListener("input", () => {
+  aviso.textContent = "";
   pararDeEscrever();
   tamanhoDaLetra();
   clearTimeout(esperaPergunta);
@@ -210,7 +220,13 @@ guia.addEventListener("submit", (e) => {
   e.preventDefault();
   pararDeEscrever();
   const pergunta = entrada.value.trim();
-  if (!pergunta) return entrada.focus();
+  if (!pergunta) {
+    aviso.textContent = t(
+      "Escreva primeiro o que o médico pediu. Pode ser do seu jeito, como “ressonância do joelho”, ou o código de 8 números que está no pedido.",
+      "First type what the doctor ordered, in Portuguese. For example: “ressonância do joelho” (knee MRI), or the 8-digit code on the order.",
+    );
+    return entrada.focus();
+  }
   if (atual?.pergunta === pergunta) carimbar();
   else void perguntar(carimbar);
   if (matchMedia("(pointer: coarse)").matches) entrada.blur();
@@ -222,11 +238,12 @@ export async function perguntarPor(texto: string): Promise<void> {
   if (caixa.top < -40 || caixa.top > innerHeight * 0.5) guia.scrollIntoView({ behavior: calmo.matches ? "auto" : "smooth", block: "start" });
   clearTimeout(esperaCarimbo);
   pedido?.abort();
+  aviso.textContent = "";
   if (await escrever(texto, Math.min(26, 1000 / texto.length))) await perguntar(carimbar);
 }
 $("exemplos").addEventListener("click", (e) => {
   const b = (e.target as Element).closest("button");
-  if (b) void perguntarPor(b.textContent!);
+  if (b) void perguntarPor(b.firstElementChild!.textContent!);
 });
 document.addEventListener("pergunte", (e) => void perguntarPor((e as CustomEvent<string>).detail));
 
@@ -241,12 +258,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copiar]"))
     }
   });
 
-const ingles = $<HTMLDialogElement>("ingles");
 function abrirPeloEndereco(): boolean {
-  if (location.hash === "#english") {
-    if (!ingles.open) ingles.showModal();
-    return true;
-  }
   const p = new URLSearchParams(location.hash.slice(1));
   const pergunta = p.get("pergunta")?.slice(0, 160);
   if (!pergunta) return false;
@@ -257,12 +269,16 @@ function abrirPeloEndereco(): boolean {
   void perguntar(carimbar);
   return true;
 }
-ingles.addEventListener("close", () => location.hash === "#english" && history.replaceState(null, "", location.pathname));
 addEventListener("hashchange", abrirPeloEndereco);
+
+// trocar de idioma leva a pergunta junto
+$("outro-idioma").addEventListener("click", (e) => ((e.currentTarget as HTMLAnchorElement).hash = atual ? location.hash : ""));
+// o resumo em inglês morava aqui antes de a página inteira ter tradução
+if (location.hash === "#english") location.replace("/?lang=en");
 
 emBranco();
 void montarPorDentro();
-if (!abrirPeloEndereco() || location.hash === "#english") {
+if (!abrirPeloEndereco()) {
   // chegou agora: a guia se preenche sozinha uma vez, e para se a pessoa encostar nela
   const parar = () => pararDeEscrever();
   guia.addEventListener("pointerdown", parar, { once: true });
