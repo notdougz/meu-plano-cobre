@@ -1,0 +1,237 @@
+/**
+ * Um processo só: a página, a API dela e o servidor MCP, com a lista inteira na memória.
+ *
+ * Sem banco e sem chave de API. A pergunta vai no corpo do pedido, e não no endereço, para não
+ * ficar no registro de acesso da hospedagem.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { stripTypeScriptTypes } from "node:module";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants } from "node:zlib";
+import { hostHeaderValidation, originValidation, toNodeHandler } from "@modelcontextprotocol/node";
+import * as z from "zod";
+import { Busca } from "./busca.ts";
+import { Cobertura, PLANOS, type Plano } from "./cobertura.ts";
+import { fala, frequencia, rol } from "./dados.ts";
+import { paginaDaDiretriz } from "./diretriz.ts";
+import { Limite } from "./limite.ts";
+import { criarMcp, sobre } from "./mcp.ts";
+import { publicar, publicarItem } from "./resposta.ts";
+import { Uso } from "./uso.ts";
+
+const TIPOS: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".mp4": "video/mp4",
+};
+
+const SEGURANCA: Record<string, string> = {
+  "content-security-policy":
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "strict-transport-security": "max-age=31536000",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "no-referrer",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  "cross-origin-opener-policy": "same-origin",
+};
+
+const LIMITE_DO_CORPO = 4 * 1024;
+
+const Pedido = z.object({
+  pergunta: z.string().trim().min(1).max(160),
+  planos: z.array(z.enum(Object.keys(PLANOS) as [Plano, ...Plano[]])).max(5).optional(),
+});
+
+interface Arquivo {
+  corpo: Buffer;
+  menor?: Buffer;
+  tipo: string;
+  etag: string;
+}
+
+/** Lê a pasta da página uma vez. O TypeScript do navegador perde os tipos aqui, sem build. */
+function carregarPagina(pasta: string): Map<string, Arquivo> {
+  const arquivos = new Map<string, Arquivo>();
+  if (!existsSync(pasta)) return arquivos;
+  for (const nome of readdirSync(pasta, { recursive: true, encoding: "utf8" })) {
+    let ext = extname(nome);
+    if (!ext || nome.endsWith(".d.ts")) continue;
+    let corpo: Buffer = readFileSync(join(pasta, nome));
+    let caminho = `/${nome.replaceAll("\\", "/")}`;
+    if (ext === ".ts") {
+      corpo = Buffer.from(stripTypeScriptTypes(corpo.toString("utf8")).replace(/(from\s+"\.[^"]+)\.ts"/g, '$1.js"'));
+      caminho = caminho.replace(/\.ts$/, ".js");
+      ext = ".js";
+    }
+    const tipo = TIPOS[ext];
+    if (!tipo) continue;
+    const arquivo: Arquivo = { corpo, tipo, etag: `"${createHash("sha256").update(corpo).digest("base64url").slice(0, 16)}"` };
+    if (/^text|json|svg/.test(tipo) && corpo.length > 1024) arquivo.menor = brotliCompressSync(corpo, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } });
+    arquivos.set(caminho, arquivo);
+    if (caminho.endsWith("/index.html")) arquivos.set(caminho.slice(0, -"index.html".length), arquivo);
+  }
+  return arquivos;
+}
+
+function lerCorpo(req: IncomingMessage): Promise<string | undefined> {
+  return new Promise((resolve, reject) => {
+    const partes: Buffer[] = [];
+    let total = 0;
+    req.on("data", (parte: Buffer) => {
+      total += parte.length;
+      if (total > LIMITE_DO_CORPO) {
+        req.pause();
+        resolve(undefined);
+      } else partes.push(parte);
+    });
+    req.on("end", () => resolve(Buffer.concat(partes).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+export interface Opcoes {
+  /** nomes aceitos no cabeçalho Host. Vazio aceita qualquer um, para o computador de quem desenvolve */
+  hosts?: string[];
+  indexar?: boolean;
+  /** multiplica os limites por endereço; os testes de carga usam */
+  folga?: number;
+}
+
+export function criarServidor({ hosts = [], indexar = false, folga = 1 }: Opcoes = {}) {
+  const pasta = fileURLToPath(new URL("../web/", import.meta.url));
+  const arquivos = carregarPagina(pasta);
+  const cobertura = new Cobertura(rol, new Busca(rol, frequencia.codigos, fala));
+  cobertura.perguntar("ressonância do joelho"); // a primeira pergunta paga a compilação
+
+  const uso = new Uso();
+  const cartao = arquivos.get("/cartao/cartao.html")?.corpo.toString("utf8") ?? "";
+  const mcp = criarMcp({ cobertura, cartao, aoResponder: (c) => uso.contar("assistente", c) });
+  const atenderMcp = toNodeHandler(mcp);
+  const hostValido = hosts.length ? hostHeaderValidation([...hosts, "localhost", "127.0.0.1"]) : () => true;
+  // quem não é navegador não manda Origin; os que mandam são estes
+  const origemValida = originValidation([...hosts, "localhost", "127.0.0.1", "claude.ai", "claude.com", "chatgpt.com"]);
+
+  const porPessoa = new Limite(40 * folga, 4 * folga);
+  // assistentes na nuvem chegam todos de poucos endereços
+  const porAssistente = new Limite(240 * folga, 40 * folga);
+
+  const responder = (res: ServerResponse, status: number, dados: unknown, extra: Record<string, string> = {}) => {
+    res.writeHead(status, { ...SEGURANCA, "content-type": TIPOS[".json"]!, "cache-control": "no-store", ...extra });
+    res.end(JSON.stringify(dados));
+  };
+
+  async function api(req: IncomingMessage, res: ServerResponse, caminho: string): Promise<void> {
+    if (caminho === "/api/perguntar") {
+      if (req.method !== "POST") return responder(res, 405, { erro: "use POST" }, { allow: "POST" });
+      if (!/^application\/json\b/.test(req.headers["content-type"] ?? "")) return responder(res, 415, { erro: "mande JSON" });
+      const corpo = await lerCorpo(req);
+      if (corpo === undefined) return responder(res, 413, { erro: "pergunta grande demais" }, { connection: "close" });
+      let bruto: unknown;
+      try {
+        bruto = JSON.parse(corpo);
+      } catch {
+        return responder(res, 400, { erro: "JSON inválido" });
+      }
+      const pedido = Pedido.safeParse(bruto);
+      if (!pedido.success) return responder(res, 400, { erro: "mande uma pergunta de 1 a 160 letras" });
+      const inicio = performance.now();
+      const r = publicar(cobertura.perguntar(pedido.data.pergunta, { planos: pedido.data.planos }));
+      const ms = Number((performance.now() - inicio).toFixed(2));
+      uso.contar("pagina", r.carimbo, ms);
+      return responder(res, 200, { ...r, ms });
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") return responder(res, 405, { erro: "use GET" }, { allow: "GET" });
+    const [, , tipo, valor = "", pagina] = caminho.split("/");
+    const guardar = { "cache-control": "public, max-age=3600" };
+    if (tipo === "uso") return responder(res, 200, uso.resumo());
+    if (tipo === "sobre") return responder(res, 200, sobre(), guardar);
+    if (tipo === "procedimento") {
+      const r = cobertura.ver(valor);
+      return r ? responder(res, 200, publicarItem(r, true), guardar) : responder(res, 404, { erro: "não existe na lista" });
+    }
+    if (tipo === "diretriz") {
+      const d = /^\d{1,3}(\.\d{1,2})?$/.test(valor) ? cobertura.diretriz(valor) : undefined;
+      const p = d && paginaDaDiretriz(d, Number(pagina ?? 1));
+      return p ? responder(res, 200, p, guardar) : responder(res, 404, { erro: "não existe na lista" });
+    }
+    return responder(res, 404, { erro: "não existe" });
+  }
+
+  function estatico(req: IncomingMessage, res: ServerResponse, caminho: string): void {
+    const a = arquivos.get(caminho);
+    if (!a || (req.method !== "GET" && req.method !== "HEAD")) {
+      res.writeHead(a ? 405 : 404, { ...SEGURANCA, "content-type": TIPOS[".txt"]! });
+      res.end(a ? "use GET" : "não existe");
+      return;
+    }
+    const cabecalho: Record<string, string> = {
+      ...SEGURANCA,
+      "content-type": a.tipo,
+      etag: a.etag,
+      vary: "accept-encoding",
+      "cache-control": /\.(woff2|webp|png|jpg|mp4)$/.test(caminho) ? "public, max-age=604800" : "no-cache",
+      ...(indexar ? {} : { "x-robots-tag": "noindex, nofollow" }),
+    };
+    if (req.headers["if-none-match"] === a.etag) {
+      res.writeHead(304, cabecalho);
+      res.end();
+      return;
+    }
+    const aceita = /\bbr\b/.test(String(req.headers["accept-encoding"] ?? ""));
+    const corpo = aceita && a.menor ? a.menor : a.corpo;
+    if (corpo === a.menor) cabecalho["content-encoding"] = "br";
+    res.writeHead(200, { ...cabecalho, "content-length": corpo.length });
+    res.end(req.method === "HEAD" ? undefined : corpo);
+  }
+
+  const servidor = createServer(async (req, res) => {
+    try {
+      const caminho = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+      if (caminho === "/saude") return responder(res, 200, { ok: true, node: process.version, lista: rol.versao.lista });
+      if (caminho === "/mcp" || caminho.startsWith("/api/")) {
+        const quem = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0]!.trim();
+        const espera = (caminho === "/mcp" ? porAssistente : porPessoa).gastar(quem);
+        if (espera) return responder(res, 429, { erro: `calma, tente de novo em ${espera} s` }, { "retry-after": String(espera) });
+      }
+      if (caminho === "/mcp") {
+        if (!hostValido(req, res) || !origemValida(req, res)) return;
+        return void (await atenderMcp(req, res));
+      }
+      if (caminho.startsWith("/api/")) return await api(req, res, caminho);
+      return estatico(req, res, caminho);
+    } catch (e) {
+      // endereço quebrado ("%zz") cai aqui, e não merece linha de erro no registro
+      if (!(e instanceof URIError)) console.error("erro ao responder:", e instanceof Error ? e.stack : e);
+      if (!res.headersSent) responder(res, e instanceof URIError ? 400 : 500, { erro: "não deu para responder" });
+      else res.end();
+    }
+  });
+  servidor.requestTimeout = 10_000;
+  servidor.headersTimeout = 6_000;
+  servidor.keepAliveTimeout = 5_000;
+  servidor.maxHeadersCount = 60;
+  return servidor;
+}
+
+if (import.meta.main ?? false) ligar();
+
+export function ligar(): void {
+  const porta = Number(process.env.PORT ?? 3000);
+  const hosts = (process.env.HOSTS ?? "").split(",").filter(Boolean);
+  const inicio = performance.now();
+  const servidor = criarServidor({ hosts, indexar: process.env.INDEXAR === "sim" });
+  servidor.listen(porta, () => console.log(`Meu plano cobre? na porta ${porta}, ligado em ${Math.round(performance.now() - inicio)} ms`));
+  process.on("SIGTERM", () => servidor.close(() => process.exit(0)));
+}
