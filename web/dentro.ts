@@ -79,18 +79,34 @@ function parede(prova: Prova): void {
 
   const mostrar = (i: number) => {
     const p = prova.perguntas[i]!;
-    const deNovo = el("button", "", "Perguntar isto na guia");
-    deNovo.type = "button";
-    deNovo.addEventListener("click", () => document.dispatchEvent(new CustomEvent("pergunte", { detail: p.p })));
+    const botao = (texto: string, nome: string, aoClicar: () => void) => {
+      const b = el("button", "", texto);
+      b.type = "button";
+      if (nome) b.setAttribute("aria-label", nome);
+      b.addEventListener("click", aoClicar);
+      return b;
+    };
+    // no dedo, cada carimbinho é pequeno: as setas andam de um em um, e só pelos que o filtro deixou
+    const visiveis = prova.perguntas.flatMap((x, j) => (!filtro || x.nota === filtro ? [j] : []));
+    const vizinha = (passo: number) => {
+      const adiante = passo > 0 ? visiveis.find((j) => j > i) : visiveis.findLast((j) => j < i);
+      mostrar(adiante ?? visiveis.at(passo > 0 ? 0 : -1)!);
+    };
     ficha.replaceChildren(
       el("p", "pergunta-da-ficha", p.p),
       el("p", "", el("span", `mini nota-${p.nota}`, GLIFO[p.nota]), ` respondeu “${p.disse}”`, ...(p.nota === "certo" ? [] : [`. O certo era: ${p.era}`]), "."),
-      deNovo,
+      el(
+        "p",
+        "acoes",
+        botao("←", "pergunta anterior", () => vizinha(-1)),
+        botao("→", "próxima pergunta", () => vizinha(1)),
+        botao("Perguntar isto na guia", "", () => document.dispatchEvent(new CustomEvent("pergunte", { detail: p.p }))),
+      ),
     );
     for (const b of caixa.children) b.classList.toggle("escolhido", (b as HTMLElement).dataset.i === String(i));
   };
 
-  // as erradas primeiro na leitura do teclado não: a ordem é a da prova, sem maquiagem
+  // a ordem é a da prova, com os erros onde caíram
   const botoes = prova.perguntas.map((p, i) => {
     const b = el("button", `selo nota-${p.nota}`, GLIFO[p.nota]);
     b.type = "button";
@@ -123,6 +139,7 @@ function parede(prova: Prova): void {
         filtro = filtro === nota ? undefined : nota;
         for (const o of $("legenda").children) o.setAttribute("aria-pressed", String(o === b && !!filtro));
         for (const [i, selo] of botoes.entries()) selo.classList.toggle("apagado", !!filtro && prova.perguntas[i]!.nota !== filtro);
+        if (filtro) mostrar(prova.perguntas.findIndex((p) => p.nota === filtro));
       });
       return b;
     }),

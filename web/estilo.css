@@ -89,7 +89,7 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; fo
 #pergunta::-webkit-search-cancel-button { appearance: none; }
 #pergunta.comprida { font-size: 20px; }
 #pergunta.enorme { font-size: 15px; }
-.linha-de-escrever:focus-within { outline: 3px solid var(--azul); outline-offset: 3px; }
+.pedido:has(#pergunta:focus) { box-shadow: inset 0 0 0 2.5px var(--azul); z-index: 1; }
 .bater { flex: none; border: 0; background: var(--linha); color: var(--papel); font-weight: 700; font-stretch: 88%; font-size: 16px; height: 44px; padding: 0 20px; border-radius: 3px; box-shadow: 0 3px 0 #0f1222; transition: transform .08s, box-shadow .08s; }
 .bater:hover { background: #3a3f5b; }
 .bater:active { transform: translateY(3px); box-shadow: 0 0 0 #0f1222; }
@@ -116,6 +116,8 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; fo
 
 .datilo { font: 400 16px/1.32 var(--maquina); color: var(--datilo); padding-top: 3px; overflow-wrap: anywhere; }
 #nome { font-size: 20px; font-weight: 700; line-height: 1.25; padding-top: 6px; overflow-wrap: break-word; }
+#nome.comprido { font-size: 16px; }
+#nome.enorme { font-size: 14px; line-height: 1.35; }
 .datilo .cursor { display: inline-block; width: .55em; height: 1.05em; background: var(--datilo); vertical-align: -.15em; }
 
 .pedacos { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 9px; }
@@ -157,6 +159,7 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; fo
 /* ---------- carimbo ---------- */
 .area-do-carimbo { min-height: 148px; z-index: 2; }
 .batida { position: absolute; left: 50%; top: 56%; width: min(112%, 316px); translate: -50% -50%; mix-blend-mode: multiply; pointer-events: none; }
+.resposta[data-tipo="escolha"] .batida { width: min(98%, 268px); }
 .batida svg { display: block; width: 100%; height: auto; overflow: visible; }
 .batida text, .mao text { font-family: var(--impressa); font-stretch: 62.5%; }
 /* a base do carimbo de madeira cobre a marca; o resto dele sobe para fora do campo */
@@ -232,8 +235,8 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; fo
 .pergunta-da-ficha { font: 400 19px/1.65 var(--mao); color: var(--caneta); overflow-wrap: anywhere; }
 .ficha p { line-height: 32px !important; max-width: none; }
 .ficha p + p { margin-top: 0; }
-.ficha button { margin-top: 9px; border: 1.5px solid var(--linha); background: var(--papel); border-radius: 3px; min-height: 38px; padding: 6px 13px; font-size: 14.5px; font-weight: 600; font-stretch: 90%; }
-.ficha button:hover { background: var(--linha); color: var(--papel); }
+.ficha .acoes button { background: var(--papel); }
+.ficha .acoes button:hover { background: var(--linha); }
 
 .barrados { list-style: none; padding: 4px 0 6px; }
 .barrados li { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px dotted #2b2f4566; line-height: 1.35; }
@@ -275,6 +278,7 @@ abbr { text-decoration: underline dotted; cursor: help; }
 .anexo .solto { padding: 7px 0; line-height: 1.45; }
 .anexo .fundo { padding-left: 26px; }
 .ingles p, .ingles li { line-height: 1.5; }
+.ingles p + p { margin-top: 9px; }
 .ingles ul { padding-left: 1.1em; display: grid; gap: 8px; padding-top: 6px; }
 .ingles code { font: 400 15px/1.4 var(--maquina); overflow-wrap: anywhere; }
 .anexo .mais { margin-top: 18px; border: 1.5px solid; background: none; border-radius: 3px; padding: 9px 16px; font-weight: 600; }
@@ -299,9 +303,15 @@ abbr { text-decoration: underline dotted; cursor: help; }
   .cabeca p { font-size: 15px; }
   .linha-de-escrever { flex-wrap: wrap; gap: 10px; }
   #pergunta { flex-basis: 100%; font-size: 23px; height: 54px; }
+  /* abaixo de 16 px o iPhone dá zoom sozinho ao tocar no campo */
+  #pergunta.enorme { font-size: 16px; }
   .bater { width: 100%; }
   .planos { gap: 0 16px; }
-  .planos label { min-height: 40px; }
+  .planos label, .acoes button, .acoes a, .copiar, .legenda button, .mais-codigos, .anexo .fechar { min-height: 44px; }
+  .topo a { min-height: 44px; display: inline-flex; align-items: center; }
+  .topo { padding-block: 2px 0; }
+  .acoes a { display: inline-flex; align-items: center; }
+  .supremo summary { padding: 11px 0; }
   .resposta { grid-template-columns: repeat(2, 1fr); }
   .resposta > :is(.nome, .area-do-carimbo, .codigo, .dos-planos) { grid-column: 1 / -1; margin-left: 0; }
   .resposta > :is(.da-regra, .do-prazo, .da-carencia) { grid-column: 1 / -1; margin-left: 0; }
@@ -310,8 +320,9 @@ abbr { text-decoration: underline dotted; cursor: help; }
   /* o carimbo vem primeiro no celular: é a resposta */
   .resposta > .area-do-carimbo { order: -1; min-height: 152px; }
   .resposta > .nome { min-height: 104px; }
-  .batida { width: 284px; }
+  .batida, .resposta[data-tipo="escolha"] .batida { width: 284px; }
   .mao { width: 292px; }
+  .area-do-carimbo .rotulo b { display: none; }
   .rodape-da-guia { flex-direction: column; gap: 2px; }
   .via-de-baixo { margin: 0 10px 36px; padding: 18px 12px 14px; }
   .campos > * { grid-column: 1 / -1; padding: 8px 10px 14px; }
