@@ -10,6 +10,7 @@ from __future__ import annotations
 import collections
 import pathlib
 import re
+import unicodedata
 
 import pdfplumber
 
@@ -19,8 +20,84 @@ MARCADOR = re.compile(r"^(\d{1,2}|[a-z]|[ivx]{1,4})[.)]\s+(?=\S)")
 FIM_DE_FRASE = (".", ";", ":")
 
 
+# Hífen no fim da linha: só depois de ler tudo dá para saber se é da palavra ou da quebra.
+EMENDA = "-\u00ad"
+
+
 def limpo(texto: object) -> str:
     return re.sub(r"\s+", " ", str(texto or "").replace("\xa0", " ")).strip()
+
+
+def _colar_acentos(pagina) -> None:
+    """Este PDF às vezes desenha a cedilha à parte, por cima do c. Sem colar, "doenças" sai "doenc as ̧"."""
+    chars = pagina.objects.get("char", [])
+    inteiros: list[dict] = []
+    for c in chars:
+        if inteiros and unicodedata.combining(c["text"][0]) and abs(inteiros[-1]["x1"] - c["x0"]) < 2:
+            inteiros[-1]["text"] = unicodedata.normalize("NFC", inteiros[-1]["text"] + c["text"])
+        else:
+            inteiros.append(c)
+    chars[:] = inteiros
+
+
+def _emendar(linhas: list[str]) -> str:
+    """Junta as linhas de um trecho, marcando o hífen que caiu no fim da linha."""
+    texto = ""
+    for linha in (l for l in linhas if l):
+        quebra = re.search(r"[a-zà-ÿ]-$", texto) and re.match(r"[^\W\d_]", linha) and not re.match(r"(e|ou)\s", linha)
+        texto = f"{texto[:-1]}{EMENDA}{linha}" if quebra else f"{texto} {linha}"
+    return limpo(texto)
+
+
+def _textos(no: object):
+    if isinstance(no, str):
+        yield no
+    elif isinstance(no, dict):
+        for v in no.values():
+            yield from _textos(v)
+    elif isinstance(no, list):
+        for v in no:
+            yield from _textos(v)
+
+
+LETRAS = r"[^\W\d_]+"
+
+
+class Costura:
+    """Decide cada hífen de fim de linha pelo resto do documento, que mostra como a palavra se escreve."""
+
+    def __init__(self, textos: list[str], anomalias: dict[str, list]):
+        inteiros = [re.sub(rf"{LETRAS}{EMENDA}{LETRAS}", " ", t).lower() for t in textos]
+        self.palavras = {p for t in inteiros for p in re.findall(LETRAS, t)}
+        self.com_hifen = {p for t in inteiros for p in re.findall(rf"{LETRAS}-{LETRAS}", t)}
+        self.anomalias = anomalias
+
+    def _hifen(self, m: re.Match[str]) -> str:
+        a, b = m[1], m[2]
+        junta, separada = f"{a}{b}".lower(), f"{a}-{b}".lower()
+        # O Word da ANS não parte palavra sozinho: na dúvida, o hífen é da palavra.
+        fica = separada in self.com_hifen or junta not in self.palavras
+        self.anomalias["hifen_de_fim_de_linha_que_era_da_palavra" if fica else "palavra_partida_no_fim_da_linha"].append(separada)
+        return f"{a}-{b}" if fica else f"{a}{b}"
+
+    def __call__(self, no):
+        if isinstance(no, dict):
+            return {k: self(v) for k, v in no.items()}
+        if isinstance(no, list):
+            return [self(v) for v in no]
+        if not isinstance(no, str):
+            return no
+        texto = unicodedata.normalize("NFC", re.sub(rf"({LETRAS}){EMENDA}({LETRAS})", self._hifen, no).replace("\u00ad", ""))
+        texto = re.sub(r"(?<=\w) ([,.;:])(?=\s|$)", r"\1", texto)
+        for errado, certo in DEFEITOS_DO_PDF.items():
+            if errado in texto:
+                self.anomalias["palavra_que_ja_vem_errada_no_pdf"].append(errado)
+                texto = texto.replace(errado, certo)
+        return texto
+
+
+# Conferidos na página: o erro está no documento da ANS, não na leitura.
+DEFEITOS_DO_PDF = {"r efratários": "refratários", "cognitivBos": "cognitivos"}
 
 
 def _riscos(pagina) -> list[tuple[float, float, float]]:
@@ -106,8 +183,7 @@ def _tabela_de_remedios(pagina, palavras: list[dict]) -> dict | None:
         saida = []
         for topo, base in faixas:
             dentro = [p for p in palavras if coluna[0] - 2 <= p["x0"] < coluna[1] and topo - 1 <= (p["top"] + p["bottom"]) / 2 <= base + 1]
-            texto = limpo(" ".join(limpo(" ".join(p["text"] for p in l)) for l in _linhas(dentro)))
-            saida.append((topo, base, texto))
+            saida.append((topo, base, _emendar([limpo(" ".join(p["text"] for p in l)) for l in _linhas(dentro)])))
         return saida
 
     colunas_lidas = [celulas(c) for c in colunas]
@@ -127,6 +203,7 @@ def ler_paginas(caminho: pathlib.Path) -> tuple[list[dict], int]:
     saida, total_riscado = [], 0
     with pdfplumber.open(caminho) as pdf:
         for indice, pagina in enumerate(pdf.pages[PRIMEIRA_PAGINA:], PRIMEIRA_PAGINA):
+            _colar_acentos(pagina)
             riscos = _riscos(pagina)
             palavras = _resolver_sobrescritos(pagina.extract_words(extra_attrs=["size"], use_text_flow=False))
             remedios = _tabela_de_remedios(pagina, [p for p in palavras if not _riscada(p, riscos)])
@@ -153,7 +230,7 @@ def ler_paginas(caminho: pathlib.Path) -> tuple[list[dict], int]:
                             celulas.append(None)
                             continue
                         dentro = [p for p in palavras if _dentro(p, caixa) and not _riscada(p, riscos)]
-                        celulas.append(limpo(" ".join(limpo(" ".join(p["text"] for p in l)) for l in _linhas(dentro))))
+                        celulas.append(_emendar([limpo(" ".join(p["text"] for p in l)) for l in _linhas(dentro)]))
                     linhas_tabela.append(celulas)
                 itens.append({"topo": tabela.bbox[1], "texto": "", "riscado": "", "inteiro": "", "x": tabela.bbox[0], "tabela": linhas_tabela})
             itens.sort(key=lambda i: i["topo"])
@@ -187,8 +264,7 @@ def paragrafos(linhas: list[dict]) -> list[dict]:
         elif saida and not saida[-1].get("g") and not (
             linha["respiro"] and texto[:1].isupper() and saida[-1]["t"].endswith(FIM_DE_FRASE)
         ):
-            antes = saida[-1]["t"]
-            saida[-1]["t"] = f"{antes[:-1]}{texto}" if re.search(r"[a-zà-ÿ]-$", antes) else f"{antes} {texto}"
+            saida[-1]["t"] = _emendar([saida[-1]["t"], texto])
         else:
             saida.append({"m": "", "n": 0, "t": texto})
     return saida
@@ -270,9 +346,9 @@ def montar(linhas: list[dict], riscadas: int, anomalias: dict[str, list]) -> dic
             titulo.append(bloco[j]["texto"])
             j += 1
         resto = bloco[j:]
-        texto_titulo = limpo(" ".join(titulo))
+        texto_titulo = _emendar(titulo)
         if not re.search(r"[A-ZÀ-Ý]{4}", texto_titulo):
-            texto_titulo = limpo(" ".join(l["inteiro"] for l in bloco[:j]))
+            texto_titulo = _emendar([l["inteiro"] for l in bloco[:j]])
         diretriz = {"numero": str(n), "titulo": _titulo(texto_titulo), "pagina": bloco[0]["pagina"], "partes": []}
 
         cortes = [
@@ -284,7 +360,7 @@ def montar(linhas: list[dict], riscadas: int, anomalias: dict[str, list]) -> dic
         for c, (k, sub, tit) in enumerate(cortes):
             trecho = resto[k + 1 : cortes[c + 1][0] if c + 1 < len(cortes) else len(resto)]
             while trecho and not trecho[0]["respiro"] and trecho[0]["texto"].upper() == trecho[0]["texto"]:
-                tit += " " + trecho.pop(0)["texto"]
+                tit = _emendar([tit, trecho.pop(0)["texto"]])
             blocos.append((sub, tit, trecho))
         for sub, tit, trecho in blocos:
             parte = {"numero": f"{n}.{sub}" if sub else str(n), "titulo": limpo(tit), "texto": paragrafos(trecho)}
@@ -305,7 +381,7 @@ def montar(linhas: list[dict], riscadas: int, anomalias: dict[str, list]) -> dic
         if riscado:
             diretriz["riscado"] = riscado
         diretrizes[str(n)] = diretriz
-    return diretrizes
+    return Costura(list(_textos(diretrizes)), anomalias)(diretrizes)
 
 
 if __name__ == "__main__":

@@ -71,6 +71,27 @@
         "PROCEDIMENTOS DIAGNÓSTICOS E TERAPÊUTICOS "
       ]
     },
+    "hifen_de_fim_de_linha_que_era_da_palavra": {
+      "vezes": 31,
+      "exemplos": [
+        "eaton-lambert",
+        "co-morbidades",
+        "osteo-artrites"
+      ]
+    },
+    "palavra_partida_no_fim_da_linha": {
+      "vezes": 2,
+      "exemplos": [
+        "gastro-intestinal"
+      ]
+    },
+    "palavra_que_ja_vem_errada_no_pdf": {
+      "vezes": 2,
+      "exemplos": [
+        "cognitivBos",
+        "r efratários"
+      ]
+    },
     "palavras_riscadas_no_pdf_descartadas": {
       "vezes": 1994,
       "exemplos": [

@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { rol } from "../src/dados.ts";
 
+/** Tudo o que alguém lê de uma regra: título, texto, tabela e remédios. */
+const tudoDe = (n: string) =>
+  rol.diretrizes[n]!.partes.flatMap((p) => [p.titulo, ...p.texto.map((t) => t.t), ...(p.tabela ?? []).flat(), ...(p.remedios ?? []).flatMap((r) => Object.values(r))]);
+
 const texto = (n: string) => rol.diretrizes[n]!.partes.flatMap((p) => [p.titulo, ...p.texto.map((t) => t.t)]).join(" ");
 
 test("nada se perdeu no caminho", () => {
@@ -62,4 +66,21 @@ test("nenhum texto sai com letra espaçada nem caractere quebrado", () => {
       }
     }
   }
+});
+
+test("acento e hífen saem inteiros em todas as regras, mesmo onde o PDF desenha a cedilha à parte", () => {
+  for (const [n, d] of Object.entries(rol.diretrizes)) {
+    for (const t of [d.titulo, ...tudoDe(n)]) {
+      assert.equal(t, t.normalize("NFC"), `${n}: acento solto em "${t.slice(0, 80)}"`);
+      assert.doesNotMatch(t, /[\u0300-\u036f\u00ad\u00b8]/, `${n}: ${t.slice(0, 80)}`);
+      assert.doesNotMatch(t, /\p{L} [,;](?=\s|$)/u, `${n}: espaço antes da vírgula em "${t.slice(0, 80)}"`);
+      assert.doesNotMatch(t, /\p{Ll}- (?!e |ou |gene )\p{Ll}/u, `${n}: palavra partida em "${t.slice(0, 80)}"`);
+    }
+  }
+  const bariatrica = texto("27");
+  assert.match(bariatrica, /esofagogástricas; doenças imunológicas/);
+  assert.match(bariatrica, /outras condições de risco/);
+  assert.match(bariatrica, /risco-benefício/);
+  assert.match(tudoDe("64").join(" "), /\brefratários\b/);
+  assert.match(tudoDe("86").join(" "), /cirurgião-dentista/);
 });
