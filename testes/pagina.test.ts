@@ -13,36 +13,94 @@ import { ligarParaTeste } from "./apoio.ts";
 // os módulos da página leem o idioma no <html>; aqui ela é a inglesa
 Object.assign(globalThis, { document: { documentElement: { lang: "en" } } });
 const { carimboEmIngles, URGENCIA_EM_INGLES } = await import("../web/idioma.ts");
+const { fraseCurta } = await import("../web/frase.ts");
 const { tintaDe } = await import("../web/carimbo.ts");
 
 const endereco = await ligarParaTeste();
-const [pt, en] = await Promise.all(["/", "/?lang=en"].map(async (caminho) => (await fetch(endereco + caminho)).text())) as [string, string];
+const abrir = async (caminho: string) => (await fetch(endereco + caminho)).text();
+const [pt, en, dentroPt, dentroEn] = (await Promise.all(["/", "/?lang=en", "/por-dentro", "/por-dentro?lang=en"].map(abrir))) as [string, string, string, string];
+const gravacao = JSON.parse(readFileSync(new URL("../web/gravacao.json", import.meta.url), "utf8"));
 const cobertura = new Cobertura(rol, new Busca(rol, frequencia.codigos, fala));
 const perguntar = (pergunta: string) => publicar(cobertura.perguntar(pergunta));
 
 test("o mesmo arquivo vira duas páginas inteiras, sem marca de tradução sobrando", () => {
-  assert.match(pt, /<html lang="pt-BR">/);
-  assert.match(en, /<html lang="en">/);
-  for (const html of [pt, en]) assert.doesNotMatch(html, /\[\[|\]\]|\|\|/);
-  // o inglês tem um campo a mais: o que o carimbo quer dizer
-  const ids = (html: string) => [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== "em-ingles");
-  assert.deepEqual(ids(en), ids(pt));
-  assert.ok(ids(pt).length > 30);
+  const ids = (html: string) => [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  for (const [portugues, ingles] of [
+    [pt, en],
+    [dentroPt, dentroEn],
+  ] as const) {
+    assert.match(portugues, /<html lang="pt-BR">/);
+    assert.match(ingles, /<html lang="en">/);
+    for (const html of [portugues, ingles]) assert.doesNotMatch(html, /\[\[|\]\]|\|\|/);
+    assert.deepEqual(ids(ingles), ids(portugues));
+    assert.ok(ids(portugues).length >= 5);
+  }
 });
 
-test("não sobra frase em português na página inglesa", () => {
-  const permitido = [/<button type="button"><span>.*?<\/span>/g, /<p class="robo".*?<\/p>/g, /<span>LISTA Nº.*?<\/span>/g, /<a id="outro-idioma".*?<\/a>/g, /Meu plano cobre\?/g];
-  const texto = permitido.reduce((html, trecho) => html.replace(trecho, " "), en).replace(/<[^>]+>/g, " ");
-  assert.doesNotMatch(texto, / (não|você|está|para|uma|com|pelo|que) /i);
+test("não sobra frase em português nas páginas inglesas", () => {
+  const permitido = [/<button type="button"><span>.*?<\/span>/g, /<span class="mini.*?<\/span>/g, /<a [^>]*lang="pt-BR".*?<\/a>/g, /Meu plano cobre\?/g];
+  for (const html of [en, dentroEn]) {
+    const texto = permitido.reduce((h, trecho) => h.replace(trecho, " "), html).replace(/<[^>]+>/g, " ");
+    assert.doesNotMatch(texto, / (não|você|está|para|uma|com|pelo|que) /i);
+  }
 });
 
-test("a frase do topo diz os números do teste gravado", () => {
-  const { modelos, perguntas } = JSON.parse(readFileSync(new URL("../web/gravacao.json", import.meta.url), "utf8")).comESem;
+test("os números da página são os do teste gravado", () => {
+  const { modelos, perguntas, comRegra } = gravacao.comESem;
   const [menor, , maior] = modelos;
-  assert.match(pt, new RegExp(`<b>${menor.sem.certo} para ${menor.com.certo}</b> acertos em ${perguntas}`));
-  assert.match(en, new RegExp(`<b>${menor.sem.certo} to ${menor.com.certo}</b> right out of ${perguntas}`));
-  assert.equal(menor.com.certo, maior.sem.certo, "“É a nota do maior sem ela”");
-  assert.match(en, new RegExp(`The largest gets ${maior.sem.certo} alone`));
+  assert.match(pt, new RegExp(`acertava <b>${menor.sem.certo} de ${perguntas}</b>[\\s\\S]*Com esta lista, <b[^>]*>${menor.com.certo}</b>`));
+  assert.match(en, new RegExp(`<b>${menor.sem.certo} of ${perguntas}</b> right[\\s\\S]*With this list, <b[^>]*>${menor.com.certo}</b>`));
+  assert.equal(menor.com.certo, maior.sem.certo, "“O menor com ela empatou com o maior sem ela”");
+  assert.match(dentroPt, new RegExp(`mesmas ${perguntas} perguntas[\\s\\S]*Em ${comRegra} delas`));
+  // os quadradinhos: 25 e 37 de 40
+  const css = readFileSync(new URL("../web/estilo.css", import.meta.url), "utf8");
+  assert.ok(css.includes(`.vinte-e-cinco { --certas: ${(menor.sem.certo / perguntas) * 100}%`) && css.includes(`.trinta-e-sete { --certas: ${(menor.com.certo / perguntas) * 100}%`));
+});
+
+test("a conversa encurtada só tem palavras da gravação", () => {
+  const falas = gravacao.conversa.falas as { quem: string; texto: string; en: string }[];
+  const limpo = (x: string) => x.replaceAll("**", "").replace(/\s+/g, " ");
+  for (const [html, lingua] of [
+    [pt, "texto"],
+    [en, "en"],
+  ] as const) {
+    for (const quem of ["pessoa", "claude"]) {
+      const curta = html.match(new RegExp(`<p class="fala-${quem}">(.*?)</p>`))![1]!.replace(/<[^>]+>/g, "");
+      const inteira = limpo(falas.filter((f) => f.quem === quem).map((f) => f[lingua]).join(" "));
+      for (const pedaco of curta.split("(…)")) assert.ok(inteira.includes(pedaco.trim()), pedaco);
+    }
+  }
+});
+
+test("a frase curta nunca promete mais que o carimbo", () => {
+  const espera: [RegExp, string][] = [
+    [/^Sim\.$/, "ressonância do joelho|colonoscopia"],
+    [/^Sim, se o plano tem /, "tirar a vesícula|psicólogo|dentista|internação|acompanhante no hospital"],
+    [/^Sim, se for reparadora\.$/, "levantar o peito depois da bariátrica"],
+    [/^Depende/, "cirurgia bariátrica|vasectomia|bomba de insulina|home care|botox|parto|exame de sangue|emagreci muito pele sobrando"],
+    [/^Está na lista\.$/, "ressonância|canal no dente|fisioterapia"],
+    [/^(Em geral, não|Não)/, "clareamento dental|vacina|óculos|Ozempic|massagem relaxante|lipoaspiração|canabidiol"],
+    [/^Falta o pedido/, "febre|diabetes"],
+    [/^Não achei/, "xyzxyz"],
+  ];
+  for (const [forte, frases] of espera) for (const f of frases.split("|")) assert.match(fraseCurta(perguntar(f), false).forte, forte, f);
+  // um "Sim." sem mais nada só sai quando não existe condição nenhuma
+  for (const p of rol.procedimentos) {
+    const r = publicar(cobertura.consultar(p.id)!);
+    const { forte, resto, prazo } = fraseCurta(r, false);
+    const [item] = r.itens;
+    if (item!.situacao === "com-regra") assert.match(`${forte} ${resto}`, /^Depende\..*regra da ANS/, p.nome);
+    if (forte === "Sim.") assert.ok(item!.situacao === "na-lista" && (!item!.planos.length || (item!.planos.includes("ambulatorial") && item!.planos.includes("hospitalar"))), p.nome);
+    if (prazo) assert.ok(prazo.includes(`até ${item!.prazo!.dias} dias úteis`), p.nome);
+  }
+});
+
+test("toda norma tem frase própria, nos dois idiomas", () => {
+  for (const norma of Object.values(NORMAS)) {
+    if (["doencas", "fora-da-lista"].includes(norma.id)) continue; // só acompanham outra resposta
+    const r = publicar({ certeza: "norma", norma, itens: [] });
+    for (const ingles of [false, true]) assert.notEqual(fraseCurta(r, ingles).forte, `${norma.titulo}.`, norma.id);
+  }
 });
 
 test("todo carimbo tem cor e explicação em inglês, e toda urgência tem o aviso traduzido", () => {
