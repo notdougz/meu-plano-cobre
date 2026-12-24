@@ -51,6 +51,7 @@ button { cursor: pointer; }
 .topo a:focus-visible, footer a:focus-visible { outline-color: currentColor; }
 /* papel é claro também de noite: caixinha de marcar não pode vir escura, parece marcada */
 .guia, .receita, .via-de-baixo, .anexo { color-scheme: light; }
+.sem-script { padding-top: 8px; font-weight: 600; color: var(--vermelho); }
 .pular { position: absolute; left: -999px; }
 .pular:focus { left: 12px; top: 12px; z-index: 9; background: var(--papel); color: var(--impresso); padding: 8px 14px; }
 
