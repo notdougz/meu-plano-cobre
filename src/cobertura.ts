@@ -23,6 +23,13 @@ export const PLANOS: Record<Plano, { segmentos: Segmento[]; nome: string; oficia
   odontologico: { segmentos: ["OD"], nome: "Dentista", oficial: "Odontológico" },
 };
 
+export interface Opcoes {
+  /** o que o plano da pessoa tem; plano comum costuma ter dois ou três destes */
+  planos?: Plano[] | undefined;
+  /** AAAA-MM-DD; parte da lista só começa a valer em uma data */
+  hoje?: string;
+}
+
 export interface Prazo {
   dias: number;
   porque: string;
@@ -38,7 +45,7 @@ export interface Resposta {
   codigos: { codigo: string; termo: string }[];
   /** tipos de plano em que o item é obrigatório */
   planos: Plano[];
-  /** só vem quando a pessoa disse o tipo do plano dela */
+  /** só vem quando a pessoa disse o que o plano dela tem */
   noSeuPlano?: boolean;
   regra?: { numero: string; titulo: string; pagina: number; atual: boolean };
   valeDesde?: string;
@@ -86,10 +93,10 @@ export class Cobertura {
   }
 
   /** Aceita o id da lista ou o código TUSS de 8 números, com ou sem pontos. */
-  ver(idOuCodigo: string, opcoes: { plano?: Plano | undefined; hoje?: string } = {}): Resposta | undefined {
+  ver(idOuCodigo: string, opcoes: Opcoes = {}): Resposta | undefined {
     const codigo = this.#porCodigo.get(idOuCodigo.replace(/[.\s-]/g, ""));
     const p = this.#porId.get(idOuCodigo) ?? (codigo?.ids[0] ? this.#porId.get(codigo.ids[0]) : undefined);
-    if (p) return this.#procedimento(p, opcoes.plano, opcoes.hoje ?? new Date().toISOString().slice(0, 10));
+    if (p) return this.#procedimento(p, opcoes.planos, opcoes.hoje ?? new Date().toISOString().slice(0, 10));
     if (!codigo) return undefined;
     return {
       situacao: codigo.coberto ? "na-lista" : "fora",
@@ -104,7 +111,7 @@ export class Cobertura {
     };
   }
 
-  #procedimento(p: Procedimento, plano: Plano | undefined, hoje: string): Resposta {
+  #procedimento(p: Procedimento, meus: Plano[] | undefined, hoje: string): Resposta {
     const comeca = p.vigencias.length && p.vigencias.every((d) => d > hoje) ? p.vigencias[0] : undefined;
     const situacao: Situacao = comeca ? "ainda-nao-vale" : p.dut ? "com-regra" : "na-lista";
     const planos = (Object.keys(PLANOS) as Plano[]).filter((k) => PLANOS[k].segmentos.some((s) => p.segmentos.includes(s)));
@@ -118,7 +125,7 @@ export class Cobertura {
       oficial: p.oficial,
       codigos: (this.#codigosDe.get(p.id) ?? []).map((t) => ({ codigo: t.codigo, termo: t.termo })),
       planos,
-      ...(plano ? { noSeuPlano: planos.includes(plano) } : {}),
+      ...(meus?.length ? { noSeuPlano: meus.some((m) => planos.includes(m)) } : {}),
       ...(p.dut ? { regra: { numero: p.dut, titulo: diretriz?.titulo ?? "", pagina: diretriz?.pagina ?? 0, atual: !p.dut_aviso } } : {}),
       ...(comeca ? { valeDesde: comeca } : {}),
       normas: p.normas,
@@ -140,7 +147,7 @@ export class Cobertura {
    * - os primeiros colocados têm que concordar entre si. "Varizes pélvicas" por vídeo ou
    *   aberta são duas linhas, mas a resposta é uma só.
    */
-  perguntar(pergunta: string, opcoes: { plano?: Plano | undefined; hoje?: string; limite?: number; cortes?: Partial<Cortes> } = {}): Consulta {
+  perguntar(pergunta: string, opcoes: Opcoes & { limite?: number; cortes?: Partial<Cortes> } = {}): Consulta {
     const cortes = { ...CORTES, ...opcoes.cortes };
     const doQueFala = termosDaPergunta(pergunta);
     const achados = this.#busca.buscar(pergunta, { limite: opcoes.limite ?? 8 });
