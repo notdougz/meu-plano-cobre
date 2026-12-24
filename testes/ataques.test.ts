@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { request } from "node:http";
 import { test } from "node:test";
+import { carga } from "../avaliacao/carga.ts";
 import { Limite } from "../src/limite.ts";
 import { conectar, ligarParaTeste, textoDe } from "./apoio.ts";
 
@@ -110,13 +111,9 @@ test("inventar endereço no cabeçalho não renova a vez", async () => {
   assert.equal(await pedir("10.0.0.1, 203.0.113.8"), 200);
 });
 
-test("trezentas perguntas de uma vez saem todas certas", async () => {
-  const perguntas = ["tirar a vesícula", "ressonância do joelho", "clareamento dental", "ozempic", "cirurgia bariátrica"];
-  const esperado = await Promise.all(perguntas.map(async (p) => ((await (await perguntar(JSON.stringify({ pergunta: p }))).json()) as { carimbo: string }).carimbo));
-  const respostas = await Promise.all(
-    Array.from({ length: 300 }, async (_, i) => ((await (await perguntar(JSON.stringify({ pergunta: perguntas[i % 5] }))).json()) as { carimbo: string }).carimbo),
-  );
-  respostas.forEach((r, i) => assert.equal(r, esperado[i % 5]));
+test("trezentas perguntas diferentes de uma vez, e nenhuma resposta trocada", async () => {
+  const { perguntas, trocadas } = await carga(endereco);
+  assert.deepEqual({ perguntas, trocadas }, { perguntas: 300, trocadas: 0 });
 });
 
 test("a página não aceita ser colocada dentro de outra nem rodar código de fora", async () => {
