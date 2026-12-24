@@ -42,6 +42,7 @@ test("a frase do topo diz os números do teste gravado", () => {
   assert.match(pt, new RegExp(`<b>${menor.sem.certo} para ${menor.com.certo}</b> acertos em ${perguntas}`));
   assert.match(en, new RegExp(`<b>${menor.sem.certo} to ${menor.com.certo}</b> right out of ${perguntas}`));
   assert.equal(menor.com.certo, maior.sem.certo, "“É a nota do maior sem ela”");
+  assert.match(en, new RegExp(`The largest gets ${maior.sem.certo} alone`));
 });
 
 test("todo carimbo tem cor e explicação em inglês, e toda urgência tem o aviso traduzido", () => {

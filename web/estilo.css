@@ -78,7 +78,7 @@ button { cursor: pointer; }
 .cabeca > :first-child { flex: 1; }
 h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; font-stretch: 78%; letter-spacing: -.015em; }
 .cabeca p { margin-top: 6px; font-size: 15.5px; line-height: 1.35; font-stretch: 92%; text-wrap: balance; }
-.com-ia b { font-weight: 800; color: var(--verde); }
+.com-ia b { font-weight: 800; color: var(--verde); white-space: nowrap; }
 .com-ia a { text-decoration-color: #0f6b3a88; }
 .via { flex: none; display: grid; justify-items: end; gap: 4px; font: 400 12px/1 var(--maquina); color: var(--apagado); }
 .barras { display: block; width: 172px; height: 34px; background: repeating-linear-gradient(90deg, var(--linha) 0 2px, #0000 2px 3px, var(--linha) 3px 4px, #0000 4px 7px, var(--linha) 7px 10px, #0000 10px 11px, var(--linha) 11px 12px, #0000 12px 16px, var(--linha) 16px 17px, #0000 17px 19px); }
