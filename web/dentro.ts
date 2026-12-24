@@ -1,7 +1,7 @@
-/** Os números da parte de baixo: a escada da busca, a parede das perguntas e o que ainda for gravado. */
+/** A página "Como foi feito": a escada da busca, a parede das perguntas e o Claude com e sem a lista. */
 import type { RespostaPublica } from "../src/resposta.ts";
 import { tintaDe } from "./carimbo.ts";
-import { $, el } from "./guia.ts";
+import { $, el } from "./dom.ts";
 import { carimboEmIngles, emIngles, LINGUA, t } from "./idioma.ts";
 import { lerMarcas } from "./marcas.ts";
 
@@ -43,14 +43,11 @@ export type Fala =
   | { quem: "ferramenta"; nome: string; pedido: Record<string, unknown>; resposta?: Pick<RespostaPublica, "carimbo" | "resumo"> };
 
 // medido em avaliacao/avaliar-busca.ts com perguntas-prova-2.json, no commit 3ee2fad
-const ESCADA: [string, number, string?][] = [
+// os sete degraus estão em avaliacao/LEIAME.md
+const ESCADA: [string, number][] = [
   [t("Só o nome oficial", "Official names only"), 51.3],
-  [t("O código e os termos da tabela TUSS", "The code and the terms of the official table"), 52.9],
-  [t("A gramática do mediquês", "The grammar of medical jargon"), 58.0, t("colecist = vesícula, ectomia = retirar", "colecist = gallbladder, ectomia = removal")],
-  [t("Erro de digitação", "Typos"), 62.2, t("“resonancia” vale", "“resonancia” is fine")],
-  [t("Apelidos", "Nicknames"), 63.9, t("“chapa” é raio-X", "“chapa”, a plate, is an X-ray")],
-  [t("O que o Brasil mais pede", "What Brazil asks for the most"), 68.1, t("12,8 milhões de itens de outubro de 2025, dos dados abertos da ANS", "12.8 million items from October 2025, from the agency’s open data")],
-  [t("O jeito que gente fala", "The way people talk"), 81.5, t("o Claude leu a lista antes e escreveu como alguém pediria cada item", "Claude read the list beforehand and wrote how someone would ask for each item")],
+  [t("Com a gramática dos médicos, apelidos e o que o Brasil mais pede", "With medical grammar, nicknames and what Brazil asks for the most"), 68.1],
+  [t("Com o jeito que gente fala, escrito pelo Claude", "With the way people talk, written by Claude"), 81.5],
 ];
 
 const GLIFO: Record<Nota, string> = { certo: "✓", escolha: "?", "nao-achei": "–", errado: "✗" };
@@ -66,14 +63,14 @@ const numero = (n: number, casas = 0) => n.toLocaleString(LINGUA, { minimumFract
 function escada(): void {
   let antes = 0;
   $("escada").replaceChildren(
-    ...ESCADA.map(([nome, nota, exemplo]) => {
+    ...ESCADA.map(([nome, nota]) => {
       const barra = el("span", "barra");
       const velho = el("i", "velho");
       const novo = el("i", "novo");
       velho.style.width = `${antes}%`;
       novo.style.width = `${nota - antes}%`;
       barra.append(velho, novo);
-      const li = el("li", "", el("span", "degrau", el("strong", "", nome), ...(exemplo ? [el("small", "", exemplo)] : [])), barra, el("b", "", `${numero(nota, 1)}%`));
+      const li = el("li", "", el("span", "degrau", nome), barra, el("b", "", `${numero(nota, 1)}%`));
       antes = nota;
       return li;
     }),
@@ -85,6 +82,12 @@ function parede(prova: Prova): void {
   const ficha = $("ficha");
   const contar = (n: Nota) => prova.perguntas.filter((p) => p.nota === n).length;
   let filtro: Nota | undefined;
+
+  const perguntarDeNovo = (pergunta: string) => {
+    const a = el("a", "", t("Perguntar isto", "Ask this"));
+    a.href = `/${emIngles ? "?lang=en" : ""}#${new URLSearchParams({ pergunta })}`;
+    return a;
+  };
 
   const mostrar = (i: number) => {
     const p = prova.perguntas[i]!;
@@ -109,7 +112,7 @@ function parede(prova: Prova): void {
         "acoes",
         botao("←", t("pergunta anterior", "previous question"), () => vizinha(-1)),
         botao("→", t("próxima pergunta", "next question"), () => vizinha(1)),
-        botao(t("Perguntar isto na guia", "Ask this on the form"), "", () => document.dispatchEvent(new CustomEvent("pergunte", { detail: p.p }))),
+        perguntarDeNovo(p.p),
       ),
     );
     for (const b of caixa.children) b.classList.toggle("escolhido", (b as HTMLElement).dataset.i === String(i));
@@ -153,70 +156,12 @@ function parede(prova: Prova): void {
       return b;
     }),
   );
-  const erros = (real: 0 | 1) => prova.perguntas.filter((p) => p.real === real && p.nota === "errado").length;
-  const quantas = (real: 0 | 1) => prova.perguntas.filter((p) => p.real === real).length;
-  $("ressalva-da-parede").replaceChildren(
-    el("b", "", t("Ressalva:", "Keep in mind:")),
-    t(
-      ` nas ${quantas(1)} frases reais ele errou ${erros(1)}, e nas ${quantas(0)} escritas por outro modelo errou ${erros(0)}. A nota é a do dia em que abri as folhas. Parte desses erros já foi corrigida, e só uma folha nova diria a nota de hoje.`,
-      ` it got ${erros(1)} of the ${quantas(1)} real phrases wrong, against ${erros(0)} of the ${quantas(0)} written by another model. The score is from the day the sheets were opened. Some of these mistakes are fixed by now, and only a new sheet could tell today’s score.`,
-    ),
-  );
   mostrar(Math.max(0, prova.perguntas.findIndex((p) => p.nota === "errado")));
 }
 
 function comESem(g: NonNullable<Gravacao["comESem"]>): void {
-  const linha = (nome: string, p: Placar) => {
-    const barra = el("span", "barra");
-    for (const [parte, classe] of [
-      [p.certo, "certo"],
-      [p.errado, "errado"],
-    ] as const) {
-      const i = el("i", `nota-${classe}`, parte ? String(parte) : "");
-      i.style.width = `${(parte / g.perguntas) * 100}%`;
-      barra.append(i);
-    }
-    const regra = t(`número da regra: ${p.regraCerta} de ${g.comRegra}`, `rule number: ${p.regraCerta} of ${g.comRegra}`);
-    return el("li", "", el("span", "degrau", el("strong", "", nome), el("small", "", regra)), barra, el("b", "", t(`${p.certo} de ${g.perguntas}`, `${p.certo} of ${g.perguntas}`)));
-  };
-  const lista = el("ol", "escada placar");
-  for (const m of g.modelos) lista.append(linha(t(`${m.nome}, de memória`, `${m.nome}, from memory`), m.sem), linha(t(`${m.nome}, com a lista`, `${m.nome}, with the list`), m.com));
-  const dia = g.dia.split("/");
-  $("com-e-sem").append(
-    el(
-      "p",
-      "fala",
-      t(
-        "Cada modelo respondeu duas vezes: de memória e podendo consultar esta lista. O Haiku, o menor, com a lista acertou o mesmo que o Opus, o maior, de memória. Em 10 perguntas a resposta depende de uma regra: citar o número dela é o que dá para mostrar ao plano.",
-        "Each model answered twice: from memory, and free to look things up on this list. Haiku, the smallest, with the list scored the same as Opus, the largest, from memory. In 10 questions the answer depends on a rule: its number is what a patient can show to the plan.",
-      ),
-    ),
-    lista,
-    el(
-      "p",
-      "ressalva",
-      el("b", "", t("Ressalva:", "Keep in mind:")),
-      t(
-        ` foi uma rodada só, em ${g.dia}. São ${g.perguntas} perguntas, e 3 a mais ou a menos pode ser sorte. O sorteio é o mesmo que mede a busca, e parte dos erros dele já tinha sido corrigida antes: com a lista, a nota é um teto.`,
-        ` this was a single run, on ${dia[2]}-${dia[1]}-${dia[0]}. There are ${g.perguntas} questions, so 3 more or 3 less can be luck. They come from the same draw that measures the search, and some of its mistakes had already been fixed: with the list, the score is a ceiling.`,
-      ),
-    ),
-    el(
-      "div",
-      "exemplos-do-teste",
-      ...g.exemplos.map((e) => {
-        const x = emIngles ? e.en : e;
-        return el(
-          "div",
-          "duas-respostas",
-          el("p", "pergunta-da-ficha", x.pergunta),
-          el("p", "", el("b", "", t(`${e.modelo}, de memória: `, `${e.modelo}, from memory: `)), x.sem),
-          el("p", "", el("b", "", t(`${e.modelo}, com a lista: `, `${e.modelo}, with the list: `)), x.com),
-          el("p", "miudo", t(`O certo: ${x.verdade}`, `The right answer: ${x.verdade}`)),
-        );
-      }),
-    ),
-    ...(emIngles ? [el("p", "miudo", "Questions and answers translated from Portuguese.")] : []),
+  $("com-e-sem").replaceChildren(
+    ...g.modelos.map((m) => el("tr", "", el("th", "", m.nome), el("td", "", String(m.sem.certo)), el("td", "", el("b", "", String(m.com.certo))), el("td", "", `${m.sem.regraCerta} → ${m.com.regraCerta}`))),
   );
 }
 
@@ -235,10 +180,10 @@ function conversa(c: NonNullable<Gravacao["conversa"]>): void {
     return d;
   });
   const [d, m, a] = c.dia.split("/");
-  $("conversa").append(el("p", "miudo", t(`Gravada em ${c.dia}, com o ${c.modelo}. O texto é o que ele escreveu, sem corte.`, `Recorded on ${a}-${m}-${d}, with ${c.modelo}. Uncut, translated from Portuguese.`)), el("div", "falas", ...falas));
+  $("conversa").replaceChildren(el("p", "miudo", t(`Gravada em ${c.dia}, com o ${c.modelo}. O texto é o que ele escreveu, sem corte.`, `Recorded on ${a}-${m}-${d}, with ${c.modelo}. Uncut, translated from Portuguese.`)), ...falas);
 }
 
-export async function montarPorDentro(): Promise<void> {
+async function montar(): Promise<void> {
   escada();
   try {
     const [prova, gravacao] = await Promise.all(["/prova.json", "/gravacao.json"].map((u) => fetch(u).then((r) => r.json())));
@@ -250,3 +195,5 @@ export async function montarPorDentro(): Promise<void> {
     $("ficha").textContent = t("As perguntas da prova não carregaram agora.", "The exam questions did not load now.");
   }
 }
+
+void montar();

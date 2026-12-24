@@ -65,8 +65,8 @@ interface Arquivo {
   etag: string;
 }
 
-/** A página em inglês não tem caminho próprio: é a mesma, pedida com ?lang=en. */
-const EM_INGLES = "/?lang=en";
+/** As páginas em inglês não têm caminho próprio: são as mesmas, pedidas com ?lang=en. */
+const EM_INGLES = "?lang=en";
 
 function guardado(corpo: Buffer, tipo: string): Arquivo {
   const arquivo: Arquivo = { corpo, tipo, etag: `"${createHash("sha256").update(corpo).digest("base64url").slice(0, 16)}"` };
@@ -91,10 +91,10 @@ function carregarPagina(pasta: string): Map<string, Arquivo> {
     }
     const tipo = TIPOS[ext];
     if (!tipo) continue;
-    if (caminho === "/index.html") {
+    if (ext === ".html") {
       const html = corpo.toString("utf8");
-      const [pt, en] = [guardado(Buffer.from(emIdioma(html, "pt")), tipo), guardado(Buffer.from(emIdioma(html, "en")), tipo)];
-      arquivos.set("/", pt).set(caminho, pt).set(EM_INGLES, en);
+      const endereco = caminho === "/index.html" ? "/" : caminho.slice(0, -ext.length);
+      arquivos.set(endereco, guardado(Buffer.from(emIdioma(html, "pt")), tipo)).set(endereco + EM_INGLES, guardado(Buffer.from(emIdioma(html, "en")), tipo));
     } else arquivos.set(caminho, guardado(corpo, tipo));
   }
   return arquivos;
@@ -236,7 +236,8 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalh
         return void (await atenderMcp(req, res));
       }
       if (caminho.startsWith("/api/")) return await api(req, res, caminho);
-      return estatico(req, res, caminho === "/" && url.searchParams.get("lang") === "en" ? EM_INGLES : caminho);
+      const emIngles = caminho + EM_INGLES;
+      return estatico(req, res, url.searchParams.get("lang") === "en" && arquivos.has(emIngles) ? emIngles : caminho);
     } catch (e) {
       // endereço quebrado ("%zz") cai aqui, e não merece linha de erro no registro
       if (!(e instanceof URIError)) console.error("erro ao responder:", e instanceof Error ? e.stack : e);

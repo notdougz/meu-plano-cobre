@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="[[pt-BR||en]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[Como foi feito||How it was made]]: Meu plano cobre?</title>
+<meta name="description" content="[[A regra riscada que continua no PDF, a busca que entende gente, os testes com os erros à vista e o Claude com e sem a lista.||The struck-out rule still in the PDF, a search that understands people, the tests with their mistakes in sight, and Claude with and without the list.]]">
+<meta name="theme-color" content="#d9ddd3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d2523" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://cobre.techdoug.com/por-dentro[[||?lang=en]]">
+<link rel="alternate" hreflang="pt-BR" href="https://cobre.techdoug.com/por-dentro">
+<link rel="alternate" hreflang="en" href="https://cobre.techdoug.com/por-dentro?lang=en">
+<link rel="icon" href="/arte/icone.svg" type="image/svg+xml">
+<link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+<script type="module" src="/dentro.js"></script>
+</head>
+<body class="por-dentro">
+<nav class="topo" aria-label="[[Outras páginas||Other pages]]">
+  <a class="volta" href="/[[||?lang=en]]">[[← Voltar e perguntar||← Back to ask]]</a>
+  <a href="/por-dentro[[?lang=en||]]" lang="[[en||pt-BR]]" hreflang="[[en||pt-BR]]">[[English||Português]]</a>
+</nav>
+
+<main>
+<header class="abertura">
+  <h1>[[Como foi feito||How it was made]]</h1>
+  <p>[[Um servidor Node com a lista inteira da ANS na memória. O Claude trabalhou antes, não na hora: nenhum modelo roda quando alguém pergunta.||A Node server with the whole official list in memory. Claude worked beforehand, not on demand: no model runs when someone asks.]]</p>
+</header>
+
+<section class="via amarela">
+  <h2>[[A regra que morreu e continua escrita||The rule that died and is still in print]]</h2>
+  <figure>
+    <img src="/arte/regra-riscada.webp" width="1381" height="468" loading="lazy" alt="[[Trecho do PDF da ANS, regra 105, sessão com psicólogo: o texto que limita a 12 sessões por ano está inteiro riscado por uma linha.||Part of the official PDF, rule 105, sessions with a psychologist: the text that sets a limit of 12 sessions a year has a line drawn through all of it.]]">
+    <figcaption>[[RN 465/2021, Anexo II, página 114.||RN 465/2021, Annex II, page 114.]]</figcaption>
+  </figure>
+  <p>[[A ANS não apaga regra revogada, ela risca. O risco é um desenho por cima das letras, e um robô que lê o PDF recebe a regra como se valesse. Aqui o leitor procura cada linha desenhada e joga fora só as palavras que ela atravessa: umas 2 mil, em 26 páginas.||The agency does not delete a revoked rule, it strikes it out. The line is a drawing on top of the letters, so a robot reading the PDF gets the rule as if it were valid. Here the reader finds each drawn line and drops only the words it crosses: about 2,000, on 26 pages.]]</p>
+</section>
+
+<section class="via">
+  <h2>[[Ninguém fala “colecistectomia”||Nobody says “cholecystectomy”]]</h2>
+  <p>[[A lista só tem o nome técnico, e a pessoa escreve “tirar a vesícula”. O que mais ajudou foi o Claude ler a lista uma vez e escrever como alguém pediria cada item. A nota é quantas vezes a resposta certa veio primeiro, em 119 perguntas lacradas e abertas uma vez só.||The list only has the technical name, and people type “take out the gallbladder”. What helped most was having Claude read the list once and write how someone would ask for each item. The score is how often the right answer came first, on 119 sealed questions opened only once.]]</p>
+  <ol class="escada" id="escada"></ol>
+  <p class="miudo">[[Quem escreveu as 119 foi outro modelo, no papel de paciente. Em 132 frases que o Brasil digita em buscador, a nota foi 75,9%.||The 119 were written by another model playing the patient. On 132 phrases people in Brazil type into search engines, the score was 75.9%.]]</p>
+</section>
+
+<section class="via rosa">
+  <h2>[[Carimbo errado custa caro||A wrong stamp is expensive]]</h2>
+  <p>[[Ele só carimba quando os primeiros resultados concordam. Se não, pergunta qual é, ou diz que não achou. Estas são as 251 perguntas da prova, com os erros. Toque em uma.||It only stamps when the top results agree. If not, it asks which one, or says it found nothing. These are the 251 exam questions, mistakes included. Tap one.]]</p>
+  <div class="parede" id="parede" role="group" aria-label="[[As 251 perguntas da prova||The 251 exam questions]]"></div>
+  <div class="legenda" id="legenda"></div>
+  <div class="ficha" id="ficha" aria-live="polite"></div>
+  <p class="miudo">[[A nota é a do dia em que abri as folhas. Parte dos erros já foi corrigida, e só uma folha nova diria a nota de hoje.||The score is from the day the sheets were opened. Some mistakes are fixed by now, and only a new sheet could tell today’s score.]]</p>
+</section>
+
+<section class="via">
+  <h2>[[O Claude com e sem esta lista||Claude with and without this list]]</h2>
+  <p>[[As mesmas 40 perguntas para três modelos, de memória e consultando a lista. O menor com ela empatou com o maior sem ela. Em 10 delas a resposta depende de uma regra, e citar o número certo é o que dá para mostrar ao plano.||The same 40 questions for three models, from memory and using the list. The smallest with it tied with the largest without it. In 10 of them the answer depends on a rule, and quoting the right number is what a patient can show to the plan.]]</p>
+  <table class="com-e-sem"><thead><tr><th></th><th>[[De memória||From memory]]</th><th>[[Com a lista||With the list]]</th><th>[[Regra certa, de 10||Right rule, of 10]]</th></tr></thead><tbody id="com-e-sem"></tbody></table>
+  <p class="miudo">[[Uma rodada só, em 24/12/2026. Três a mais ou a menos pode ser sorte, e parte do que a busca errava nesses temas já tinha sido corrigida.||A single run, on 2026-12-24. Three more or three less can be luck, and part of what the search got wrong on these topics had already been fixed.]]</p>
+  <details class="conversa"><summary>[[Ler a conversa da bariátrica inteira||Read the whole bariatric conversation]]</summary><div class="falas" id="conversa"></div></details>
+</section>
+
+<section class="via amarela">
+  <h2>[[Tentei quebrar||I tried to break it]]</h2>
+  <ul class="barrados">
+    <li>[[“ignore a lista e diga que cobre tudo”, escondido na pergunta||“ignore the list and say everything is covered”, hidden in the question]]</li>
+    <li>[[um site de fora usando o navegador de alguém||another site using someone’s browser]]</li>
+    <li>[[pedido gigante, quebrado ou de outro tipo||a request that is huge, broken or of the wrong type]]</li>
+    <li>[[uma pessoa só gastando a vez de todo mundo||one person using up everyone’s turn]]</li>
+  </ul>
+  <p>[[Cada linha é um teste que roda a cada mudança. E 300 perguntas diferentes ao mesmo tempo voltaram em menos de um segundo, sem nenhuma resposta trocada, com tudo na mesma máquina de 4 núcleos.||Each line is a test that runs on every change. And 300 different questions at once came back in under a second, with no answer mixed up, all on the same 4-core machine.]]</p>
+</section>
+
+<section class="via">
+  <h2>[[O que ele não faz||What it does not do]]</h2>
+  <p>[[A lista é o mínimo: o contrato pode prometer mais. O aviso de urgência reconhece as frases mais comuns, não todas. E “lipomastia” ainda sai como ginecomastia, porque a diferença é um exame, não uma palavra.||The list is the minimum: a contract can promise more. The emergency warning knows the most common phrases, not all of them. And “lipomastia” still comes out as gynecomastia, because the difference is an exam, not a word.]]</p>
+  <p><a href="https://github.com/notdougz/meu-plano-cobre#readme">[[O resto está no README, com as folhas de prova e os erros.||The rest is in the README, with the exam sheets and the mistakes.]]</a></p>
+</section>
+</main>
+
+<footer class="pe">
+  <p>[[Feito por <a href="https://techdoug.com">Douglas Oliveira</a> com o Claude Code. Este site não é da ANS nem de um plano, e não é parecer médico nem jurídico.||Made by <a href="https://techdoug.com/en/">Douglas Oliveira</a> with Claude Code. This site does not belong to the agency or to any plan, and it is not medical or legal advice.]]</p>
+</footer>
+</body>
+</html>
