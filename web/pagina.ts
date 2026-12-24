@@ -170,14 +170,20 @@ function pararDeEscrever(): void {
 }
 async function escrever(texto: string, porLetra: number): Promise<boolean> {
   const minha = ++escrita;
-  entrada.value = "";
   if (calmo.matches) entrada.value = texto;
-  else
-    for (const letra of texto) {
-      entrada.value += letra;
-      await new Promise((r) => setTimeout(r, porLetra * (letra === " " ? 1.6 : 0.7 + Math.random() * 0.6)));
+  else {
+    // cada letra tem a sua hora marcada: em aparelho lento saem duas de uma vez, e a escrita não atrasa
+    let hora = performance.now();
+    const horas = texto.split("").map((letra) => (hora += porLetra * (letra === " " ? 1.6 : 0.7 + Math.random() * 0.6)));
+    for (let n = 0; n < texto.length; ) {
+      const agora = performance.now();
+      do n++;
+      while (n < texto.length && horas[n - 1]! <= agora);
+      entrada.value = texto.slice(0, n);
+      await new Promise((r) => setTimeout(r, horas[n - 1]! - performance.now()));
       if (minha !== escrita) return false;
     }
+  }
   tamanhoDaLetra();
   return true;
 }
@@ -199,10 +205,18 @@ entrada.addEventListener("input", () => {
   );
 });
 // a demonstração deixa um texto no campo: quem clica quer escrever o seu por cima
+let falta = false;
+const selecionarTudo = () => {
+  if (falta) entrada.select();
+  falta = false;
+};
 entrada.addEventListener("focus", () => {
   pararDeEscrever();
-  requestAnimationFrame(() => entrada.select());
+  falta = true;
+  // no próximo quadro, porque o clique ainda vai pôr o cursor; se a primeira tecla chegar antes, ela mesma seleciona
+  requestAnimationFrame(selecionarTudo);
 });
+entrada.addEventListener("keydown", selecionarTudo);
 
 guia.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -220,7 +234,7 @@ export async function perguntarPor(texto: string): Promise<void> {
   if (caixa.top < -40 || caixa.top > innerHeight * 0.5) guia.scrollIntoView({ behavior: calmo.matches ? "auto" : "smooth", block: "start" });
   clearTimeout(esperaCarimbo);
   pedido?.abort();
-  if (await escrever(texto, 26)) await perguntar(carimbar);
+  if (await escrever(texto, Math.min(26, 1000 / texto.length))) await perguntar(carimbar);
 }
 $("exemplos").addEventListener("click", (e) => {
   const b = (e.target as Element).closest("button");
