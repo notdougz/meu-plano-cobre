@@ -225,8 +225,6 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1 }: Opcoes
   return servidor;
 }
 
-if (import.meta.main ?? false) ligar();
-
 export function ligar(): void {
   const porta = Number(process.env.PORT ?? 3000);
   const hosts = (process.env.HOSTS ?? "").split(",").filter(Boolean);
