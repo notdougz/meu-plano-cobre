@@ -154,7 +154,9 @@ export class Cobertura {
     const lei = normaDaPergunta(doQueFala);
     // a lei só responde sozinha quando a lista não tem coisa melhor: "remédio" é da lei, "remédio para câncer" é da lista
     const melhorNaLista = primeiro && bateu(primeiro) && lei && primeiro.achado.cobertura > lei.quando.length / doQueFala.length;
-    if (lei?.certeza && (lei.norma.tipo === "ausente" || !melhorNaLista)) {
+    // "antibiótico na pleura por causa de empiema" fala de antibiótico e não é remédio em casa
+    const falaDisso = lei && lei.quando.length / doQueFala.length >= 0.5;
+    if (lei?.certeza && falaDisso && (lei.norma.tipo === "ausente" || !melhorNaLista)) {
       return { certeza: "norma", norma: lei.norma, itens };
     }
     const comNorma = lei ? { norma: lei.norma } : {};

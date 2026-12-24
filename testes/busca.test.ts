@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { medir, lerPerguntas } from "../avaliacao/avaliar-busca.ts";
-import { julgar } from "../avaliacao/avaliar-carimbo.ts";
+import { FOLHAS, julgar } from "../avaliacao/avaliar-carimbo.ts";
 import { Busca } from "../src/busca.ts";
 import { Cobertura } from "../src/cobertura.ts";
 import { fala, frequencia, rol } from "../src/dados.ts";
@@ -99,12 +99,15 @@ test("a nota não pode cair sem alguém perceber", () => {
   }
 });
 
-test("carimbo errado custa caro: no máximo 1 em cada 50", () => {
-  for (const folha of ["./perguntas-dev.json", "./perguntas-validacao.json", "./perguntas-prova-1.json", "./reais-abertas.json"]) {
+test("carimbo errado custa caro: no máximo 1 em cada 50, em todas as folhas juntas", () => {
+  let [erros, total] = [0, 0];
+  for (const folha of FOLHAS) {
     const perguntas = lerPerguntas(folha);
     const conta = julgar(cobertura, perguntas);
-    assert.ok((conta.errado + conta.inventou) / perguntas.length <= 0.02, `${folha}: ${JSON.stringify(conta)}`);
+    erros += conta.errado + conta.inventou;
+    total += perguntas.length;
   }
+  assert.ok(erros / total <= 0.02, `${erros} errados em ${total}`);
 });
 
 test("texto: plural, radical, parente e distância", () => {

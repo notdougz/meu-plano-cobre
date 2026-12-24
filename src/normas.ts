@@ -109,7 +109,7 @@ const GATILHOS: Gatilho[] = [
     "estetica",
     "estetica|estetico|harmonizacao facial|harmonizacao orofacial|harmonizacao|bichectomia|lipoaspiracao|lipo|mini lipo|lipo de papada|lipo lad|lipoescultura|limpeza de pele|peeling|preenchimento labial|preenchimento|" +
       "aumento de seio|aumentar os seios|aumentar o peito|mastopexia|levantar os seios|mentoplastia|feminizacao facial|lifting|fios de sustentacao|bioestimulador|bioestimulador de colageno|" +
-      "microagulhamento|depilacao|depilacao a laser|transplante capilar|implante capilar|implante de cabelo|tatuagem|tirar tatuagem|remover tatuagem|celulite|estrias|papada|cirurgia intima|ninfoplastia|botox na testa|bronzeamento|botox estetico|rinoplastia estetica|toxina estetica|silicone nos seios|silicone no bumbum|gluteoplastia",
+      "microagulhamento|depilacao|depilacao a laser|tatuagem|tirar tatuagem|remover tatuagem|celulite|estrias|papada|cirurgia intima|ninfoplastia|botox na testa|bronzeamento|botox estetico|rinoplastia estetica|toxina estetica|silicone nos seios|silicone no bumbum|gluteoplastia",
   ),
   ...lista(true, "emagrecimento", "rejuvenescimento|spa|clinica de repouso|clinica de emagrecimento|emagrecer"),
   ...lista(true, "reproducao", "inseminacao|inseminacao artificial|reproducao assistida|congelamento de ovulos|congelar ovulos|barriga de aluguel|fertilizacao|bebe de proveta"),
@@ -129,12 +129,12 @@ const GATILHOS: Gatilho[] = [
       "capacete para bebe|cpap|aluguel de cpap|aparelho de apneia|cama hospitalar|fralda|fraldas|fralda geriatrica|meia de compressao|meias de compressao|tipoia|cinta|protese de perna|protese de braco|perna mecanica|aparelho de pressao|nebulizador|concentrador de oxigenio",
   ),
   ...lista(true, "acompanhante", "acompanhante|acompanhante no hospital|acompanhante na internacao|ficar com o paciente"),
-  ...lista(true, "anestesia", "anestesia|anestesista|sedacao"),
+  ...lista(true, "anestesia", "anestesia|anestesista|sedacao", "dentista dente odontologica odontologico"),
   ...lista(
     false,
     "estetica",
     "botox|toxina botulinica|silicone|protese de silicone|implante de silicone|cirurgia plastica|plastica|cirurgia reparadora|blefaroplastia|abdominoplastia|plastica na barriga|mamoplastia|reducao de mama|rinoplastia|plastica no nariz|" +
-      "orelha de abano|otoplastia|retirada de pele|excesso de pele|vasinhos|acido hialuronico|laser|drenagem linfatica|ginecomastia|gigantomastia|cicatriz|queloide",
+      "orelha de abano|otoplastia|retirada de pele|excesso de pele|vasinhos|acido hialuronico|laser|drenagem linfatica|ginecomastia|gigantomastia|cicatriz|queloide|transplante capilar|implante capilar|implante de cabelo|transplante de cabelo",
   ),
   ...lista(false, "remedio", "noripurum|hormonio do crescimento|gh|testosterona|chip hormonal|implante hormonal|zoladex|imunoterapia|vitamina"),
 ].sort((a, b) => b.quando.length - a.quando.length);

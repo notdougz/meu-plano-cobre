@@ -122,7 +122,12 @@ export const SINONIMOS: [string, string][] = [
   ["fisio|fisioterapia", "consulta fisioterapeuta|fisioterapia reeducacao"],
   ["terapia ocupacional|to", "sessao terapeuta ocupacional"],
   ["nutricionista|nutri|dieta", "consulta nutricionista"],
-  ["psiquiatra|dermatologista|cardiologista|ortopedista|ginecologista|pediatra|oftalmologista|especialista|clinico geral|neurologista|urologista|endocrinologista", "consulta medica"],
+  [
+    "psiquiatra|dermatologista|cardiologista|ortopedista|ginecologista|pediatra|oftalmologista|especialista|clinico geral|neurologista|urologista|endocrinologista|neuropediatra|" +
+      "nutrologo|geriatra|gastro|gastroenterologista|otorrino|otorrinolaringologista|proctologista|coloproctologista|pneumologista|reumatologista|oncologista|hematologista|infectologista|" +
+      "mastologista|nefrologista|angiologista|vascular|alergista|alergologista|homeopata|medico da familia",
+    "consulta medica",
+  ],
   ["medico em casa|consulta em casa|consulta domiciliar", "consulta domicilio"],
   ["acupuntura", "sessao acupuntura"],
   ["camara hiperbarica|oxigenio na camara", "oxigenoterapia hiperbarica"],
@@ -157,7 +162,7 @@ export const SINONIMOS: [string, string][] = [
   ["bucomaxilo|buco maxilo|bucomaxilofacial|ortodontista|endodontista|periodontista|odontopediatra", "consulta odontologica"],
   ["reducao de mama|reduzir a mama|reduzir os seios|mamoplastia redutora|gigantomastia", "hipertrofia mamaria correcao"],
   ["lipomastia|mama masculina|peito de homem", "correcao ginecomastia"],
-  ["noripurum|ferro na veia|infusao de ferro|remedio na veia|soro na veia", "terapia medicamentosa injetavel ambulatorial"],
+  ["noripurum|ferinject|ferro na veia|ferro endovenoso|infusao de ferro|reposicao de ferro|remedio na veia|soro na veia", "terapia medicamentosa injetavel ambulatorial"],
   ["sousmile|invisalign|aparelho invisivel|aparelho transparente|alinhador", "alinhadores|aparelho ortodontico invisivel"],
   ["viscossuplementacao|acido hialuronico no joelho|infiltracao no joelho|infiltracao", "puncao infiltracao articular"],
   ["uti neonatal|uti de bebe|incubadora", "atendimento integral recem nascido uti"],
@@ -166,5 +171,6 @@ export const SINONIMOS: [string, string][] = [
   ["lente no dente|lentes no dente|lente de contato dental|lentes de contato dental|lente nos dentes|lente de contato no dente", "faceta ceramica|faceta resina"],
   ["remedio de cancer|remedio para cancer|remedio contra cancer|remedio para o cancer|quimio em comprimido|quimioterapia oral|quimioterapia em comprimido", "terapia antineoplasica oral cancer"],
   ["rizotomia", "rizotomia percutanea radiofrequencia"],
+  ["transplante capilar|implante capilar|implante de cabelo|transplante de cabelo", "correcao cirurgica sequelas alopecia traumatica microenxertos pilosos"],
   ["troca de sangue|trocar o sangue", "exsanguineo transfusao"],
 ];
