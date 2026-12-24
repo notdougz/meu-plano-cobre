@@ -35,6 +35,7 @@ const TIPOS: Record<string, string> = {
   ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".mp4": "video/mp4",
 };
 
@@ -129,6 +130,7 @@ export function leitorDeEndereco(regra: string): (req: IncomingMessage) => strin
 export interface Opcoes {
   /** nomes aceitos no cabeçalho Host. Vazio aceita qualquer um, para o computador de quem desenvolve */
   hosts?: string[];
+  /** false pede aos buscadores que não mostrem a página */
   indexar?: boolean;
   /** multiplica os limites por endereço; os testes de carga usam */
   folga?: number;
@@ -136,7 +138,7 @@ export interface Opcoes {
   cabecalhoDoIp?: string;
 }
 
-export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalhoDoIp = "x-forwarded-for" }: Opcoes = {}) {
+export function criarServidor({ hosts = [], indexar = true, folga = 1, cabecalhoDoIp = "x-forwarded-for" }: Opcoes = {}) {
   const pasta = fileURLToPath(new URL("../web/", import.meta.url));
   const arquivos = carregarPagina(pasta);
   const cobertura = new Cobertura(rol, new Busca(rol, frequencia.codigos, fala));
@@ -155,7 +157,7 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalh
   const porAssistente = new Limite(240 * folga, 40 * folga);
 
   const responder = (res: ServerResponse, status: number, dados: unknown, extra: Record<string, string> = {}) => {
-    res.writeHead(status, { ...SEGURANCA, "content-type": TIPOS[".json"]!, "cache-control": "no-store", ...extra });
+    res.writeHead(status, { ...SEGURANCA, "content-type": TIPOS[".json"]!, "cache-control": "no-store", "x-robots-tag": "noindex", ...extra });
     res.end(JSON.stringify(dados));
   };
 
@@ -256,7 +258,7 @@ export function ligar(): void {
   const porta = Number(process.env.PORT ?? 3000);
   const hosts = (process.env.HOSTS ?? "").split(",").filter(Boolean);
   const inicio = performance.now();
-  const servidor = criarServidor({ hosts, indexar: process.env.INDEXAR === "sim", ...(process.env.IP_HEADER ? { cabecalhoDoIp: process.env.IP_HEADER } : {}) });
+  const servidor = criarServidor({ hosts, indexar: process.env.INDEXAR !== "nao", ...(process.env.IP_HEADER ? { cabecalhoDoIp: process.env.IP_HEADER } : {}) });
   servidor.listen(porta, () => console.log(`Meu plano cobre? na porta ${porta}, ligado em ${Math.round(performance.now() - inicio)} ms`));
   process.on("SIGTERM", () => servidor.close(() => process.exit(0)));
 }

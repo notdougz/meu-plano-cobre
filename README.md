@@ -145,6 +145,7 @@ escrita, carimbada e a mensagem é copiada.
 | --- | --- |
 | `HOSTS` | os domínios aceitos, separados por vírgula. Sem ela, qualquer um |
 | `IP_HEADER` | o cabeçalho em que a hospedagem escreve o endereço de quem chama. Na Hostinger é `x-real-ip`: o `x-forwarded-for` aceita o que a pessoa inventar, e aí o limite por endereço não serve |
+| `INDEXAR` | `nao` pede aos buscadores que não mostrem a página, para uma cópia de teste |
 
 Para uma lista nova da ANS, troque os endereços em `pipeline/fontes.json` e rode `baixar.py`,
 `compilar.py` e os testes.
