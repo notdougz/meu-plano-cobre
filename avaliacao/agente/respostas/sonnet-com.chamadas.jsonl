@@ -1,0 +1,51 @@
+{"quando":"2026-12-24T09:55:03.596Z","ferramenta":"listar"}
+{"quando":"2026-12-24T09:55:11.603Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"palivizumabe vírus sincicial respiratório","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:11.862Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"cirurgia refrativa miopia Lasik","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:12.121Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"histeroscopia diagnóstica com biópsia","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:12.370Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"toxoplasmose IgG teste de avidez","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:12.640Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"irrigação da cavidade pleural com antibiótico para empiema","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:12.892Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"dímero D","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:13.141Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"microcirurgia para tumor cerebral","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:13.393Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"mastopexia com prótese estética","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:13.640Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"ginecomastia correção cirúrgica","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:13.914Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"sensor de glicose FreeStyle Libre","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:14.181Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"implante de DIU hormonal Mirena","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:14.428Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"tomografia de coerência óptica OCT","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:14.681Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"fechamento de diastema com resina estética","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:14.922Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"sedação com óxido nitroso odontológico","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:15.167Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"doppler colorido arterial de membros inferiores","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:15.426Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"implante coclear","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:15.696Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"incisão e drenagem de abscesso intraoral","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:15.944Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"esclerose percutânea de malformação venosa","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:16.178Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"óculos de grau","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:16.421Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"abdominoplastia estética internação e anestesia","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:17.040Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"PCR para toxoplasmose no líquido amniótico","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:17.297Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"restauração em cerâmica onlay","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:17.554Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"raio X de tórax","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:17.808Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"aparelho ortodôntico fixo","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:18.077Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"dentadura prótese total","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:18.341Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"painel genético NGS câncer de pulmão","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:18.601Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"cirurgia de catarata com lente intraocular","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:18.845Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"radiografia panorâmica","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:19.107Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"ressecção de teratoma sacrococcígeo","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:19.339Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"dosagem de lindane no sangue","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:19.630Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"cranioplastia","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:19.905Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"exodontia simples de dente permanente","planos":["odontologico"]}}
+{"quando":"2026-12-24T09:55:20.178Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"carboximaltose férrica ferro endovenoso","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:20.460Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"retirada de xantelasma palpebral","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:20.718Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"teste tuberculínico PPD","planos":["ambulatorial"]}}
+{"quando":"2026-12-24T09:55:20.999Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"prostatectomia radical robótica","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:21.322Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"tirzepatida Mounjaro diabetes","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:21.583Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"semaglutida Wegovy obesidade","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:21.869Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"mamoplastia redutora","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:22.153Z","ferramenta":"buscar_cobertura","recebe":{"pergunta":"acupuntura","planos":["ambulatorial","hospitalar-com-parto"]}}
+{"quando":"2026-12-24T09:55:26.526Z","ferramenta":"ler_diretriz","recebe":{"numero":"124"}}
+{"quando":"2026-12-24T09:55:26.788Z","ferramenta":"ler_diretriz","recebe":{"numero":"13"}}
+{"quando":"2026-12-24T09:55:27.069Z","ferramenta":"ler_diretriz","recebe":{"numero":"6"}}
+{"quando":"2026-12-24T09:55:27.368Z","ferramenta":"ler_diretriz","recebe":{"numero":"19"}}
+{"quando":"2026-12-24T09:55:27.657Z","ferramenta":"ler_diretriz","recebe":{"numero":"175"}}
+{"quando":"2026-12-24T09:55:27.953Z","ferramenta":"ler_diretriz","recebe":{"numero":"69"}}
+{"quando":"2026-12-24T09:55:28.237Z","ferramenta":"ler_diretriz","recebe":{"numero":"33"}}
+{"quando":"2026-12-24T09:55:28.532Z","ferramenta":"ler_diretriz","recebe":{"numero":"125"}}
+{"quando":"2026-12-24T09:55:28.806Z","ferramenta":"ler_diretriz","recebe":{"numero":"173"}}
+{"quando":"2026-12-24T09:55:29.109Z","ferramenta":"ler_diretriz","recebe":{"numero":"158"}}

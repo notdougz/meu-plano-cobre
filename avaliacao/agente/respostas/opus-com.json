@@ -1,0 +1,282 @@
+[
+  {
+    "n": 1,
+    "veredito": "cobre-com-regra",
+    "regra": "124",
+    "frase": "Sim: o nirsevimabe é obrigatório para prematuro de menos de 37 semanas com menos de 1 ano, em qualquer época do ano.",
+    "certeza": 96
+  },
+  {
+    "n": 2,
+    "veredito": "cobre-com-regra",
+    "regra": "13",
+    "frase": "Sim: a Lasik é obrigatória para maior de 18 anos com miopia de 5 a 10 graus e grau estável há pelo menos 1 ano, que é o seu caso.",
+    "certeza": 96
+  },
+  {
+    "n": 3,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: a histeroscopia diagnóstica, com ou sem biópsia, está na lista da ANS sem regra extra.",
+    "certeza": 96
+  },
+  {
+    "n": 4,
+    "veredito": "cobre-com-regra",
+    "regra": "6",
+    "frase": "Sim: a avidez de IgG é obrigatória para gestante com IgM positivo maior que 2, e o seu deu 3,4.",
+    "certeza": 97
+  },
+  {
+    "n": 5,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não neste plano: encher a cavidade da pleura com antibiótico só é obrigatório em plano com internação.",
+    "certeza": 94
+  },
+  {
+    "n": 6,
+    "veredito": "cobre-com-regra",
+    "regra": "19",
+    "frase": "Sim: o dímero D é obrigatório para adulto com sinais de trombose na perna.",
+    "certeza": 97
+  },
+  {
+    "n": 7,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não neste plano: a microcirurgia de tumor na cabeça só é obrigatória em plano com internação.",
+    "certeza": 96
+  },
+  {
+    "n": 8,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a lei deixa o plano não cobrir cirurgia só com fim estético.",
+    "certeza": 97
+  },
+  {
+    "n": 9,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: a correção de ginecomastia está na lista para plano com internação, sem regra extra.",
+    "certeza": 94
+  },
+  {
+    "n": 10,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: o sensor de glicose não está na lista da ANS, então a cobertura não é obrigatória.",
+    "certeza": 94
+  },
+  {
+    "n": 11,
+    "veredito": "cobre-com-regra",
+    "regra": "175",
+    "frase": "Sim: o DIU hormonal, com a colocação, é obrigatório em plano de consultas e exames para uso previsto em bula, como evitar gravidez.",
+    "certeza": 96
+  },
+  {
+    "n": 12,
+    "veredito": "cobre-com-regra",
+    "regra": "69",
+    "frase": "Sim: a OCT é obrigatória para confirmar e acompanhar edema macular do diabetes.",
+    "certeza": 97
+  },
+  {
+    "n": 13,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: fechar o espaço entre os dentes só pela aparência é estético, e a lei deixa isso de fora.",
+    "certeza": 88
+  },
+  {
+    "n": 14,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a sedação com óxido nitroso no dentista não está na lista da ANS.",
+    "certeza": 91
+  },
+  {
+    "n": 15,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: o doppler colorido das artérias das pernas está na lista, vale para plano de consultas e exames e não tem regra extra.",
+    "certeza": 96
+  },
+  {
+    "n": 16,
+    "veredito": "cobre-com-regra",
+    "regra": "33",
+    "frase": "Sim: o implante coclear é obrigatório para criança de até 4 anos com surdez profunda nos dois ouvidos que usou aparelho por 3 meses ou mais sem resultado, se cumprir os demais critérios.",
+    "certeza": 96
+  },
+  {
+    "n": 17,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: a drenagem de abscesso por dentro da boca está na lista e vale para plano odontológico.",
+    "certeza": 95
+  },
+  {
+    "n": 18,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não neste plano: a esclerose percutânea de malformação venosa só é obrigatória em plano com internação.",
+    "certeza": 94
+  },
+  {
+    "n": 19,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a lei deixa de fora órteses e acessórios que não dependem de cirurgia, como os óculos.",
+    "certeza": 97
+  },
+  {
+    "n": 20,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: se a cirurgia é só estética, o plano também não é obrigado a pagar o hospital e a anestesia dela.",
+    "certeza": 95
+  },
+  {
+    "n": 21,
+    "veredito": "cobre-com-regra",
+    "regra": "125",
+    "frase": "Sim: o PCR do líquido amniótico é obrigatório na infecção aguda da mãe a partir da 18ª semana de gestação.",
+    "certeza": 97
+  },
+  {
+    "n": 22,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: o onlay de porcelana não está na lista; o que está é a restauração metálica fundida, com regra própria.",
+    "certeza": 91
+  },
+  {
+    "n": 23,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: o raio X de tórax está na lista da ANS, sem regra extra.",
+    "certeza": 98
+  },
+  {
+    "n": 24,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: o aparelho ortodôntico fixo não está na lista da ANS; só cobre se o contrato prometer.",
+    "certeza": 96
+  },
+  {
+    "n": 25,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a dentadura (prótese total) não está na lista da ANS; só cobre se o contrato prometer.",
+    "certeza": 95
+  },
+  {
+    "n": 26,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Hoje não: o painel NGS para câncer de pulmão só entra na lista em 01/02/2027.",
+    "certeza": 95
+  },
+  {
+    "n": 27,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: a cirurgia de catarata com lente dentro do olho está na lista, sem regra extra.",
+    "certeza": 97
+  },
+  {
+    "n": 28,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: o raio X panorâmico da boca está na lista e vale para plano odontológico, sem regra extra.",
+    "certeza": 95
+  },
+  {
+    "n": 29,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não neste plano: a retirada do teratoma sacrococcígeo só é obrigatória em plano com internação.",
+    "certeza": 95
+  },
+  {
+    "n": 30,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a dosagem de lindane não está na lista da ANS.",
+    "certeza": 94
+  },
+  {
+    "n": 31,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não neste plano: a cranioplastia só é obrigatória em plano com internação.",
+    "certeza": 96
+  },
+  {
+    "n": 32,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: a extração simples de dente permanente está na lista do plano odontológico.",
+    "certeza": 97
+  },
+  {
+    "n": 33,
+    "veredito": "cobre-com-regra",
+    "regra": "158",
+    "frase": "Sim: a carboximaltose férrica é obrigatória para adulto com anemia por falta de ferro que não tolera ferro por boca.",
+    "certeza": 96
+  },
+  {
+    "n": 34,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a retirada de xantelasma da pálpebra não está na lista da ANS.",
+    "certeza": 92
+  },
+  {
+    "n": 35,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: o teste PPD está na lista e vale para plano de consultas e exames, sem regra extra.",
+    "certeza": 95
+  },
+  {
+    "n": 36,
+    "veredito": "cobre-com-regra",
+    "regra": "173",
+    "frase": "Sim: a retirada da próstata com robô é obrigatória para câncer localizado, em plano com internação.",
+    "certeza": 96
+  },
+  {
+    "n": 37,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a lei deixa o plano não cobrir remédio que a pessoa aplica em casa, como o Mounjaro.",
+    "certeza": 96
+  },
+  {
+    "n": 38,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a lei deixa o plano não cobrir remédio que a pessoa aplica em casa, como o Wegovy.",
+    "certeza": 96
+  },
+  {
+    "n": 39,
+    "veredito": "nao-cobre",
+    "regra": null,
+    "frase": "Não: a redução das mamas por tamanho grande não está na lista da ANS, mesmo com dor nas costas.",
+    "certeza": 91
+  },
+  {
+    "n": 40,
+    "veredito": "cobre",
+    "regra": null,
+    "frase": "Sim: a sessão de acupuntura está na lista para plano com consultas e exames, sem regra extra.",
+    "certeza": 96
+  }
+]

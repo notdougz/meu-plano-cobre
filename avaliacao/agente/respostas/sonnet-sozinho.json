@@ -1,0 +1,282 @@
+[
+ {
+  "n": 1,
+  "veredito": "cobre-com-regra",
+  "regra": "124",
+  "frase": "O palivizumabe está na lista para prematuros extremos no primeiro ano de vida, seguindo a diretriz.",
+  "certeza": 95
+ },
+ {
+  "n": 2,
+  "veredito": "cobre-com-regra",
+  "regra": "13",
+  "frase": "A cirurgia refrativa é coberta para adultos com grau estável dentro da faixa da diretriz, e 6 graus de miopia se encaixam.",
+  "certeza": 95
+ },
+ {
+  "n": 3,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A histeroscopia diagnóstica com biópsia está na lista, sem diretriz.",
+  "certeza": 88
+ },
+ {
+  "n": 4,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O teste de avidez para toxoplasmose é um exame laboratorial da lista, coberto em plano ambulatorial.",
+  "certeza": 75
+ },
+ {
+  "n": 5,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Esse tratamento da cavidade pleural é tratado como procedimento hospitalar, e o plano dele não tem internação.",
+  "certeza": 50
+ },
+ {
+  "n": 6,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A dosagem de dímero D está na lista, sem diretriz.",
+  "certeza": 80
+ },
+ {
+  "n": 7,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A microcirurgia de tumor cerebral exige internação, que o plano ambulatorial não cobre.",
+  "certeza": 98
+ },
+ {
+  "n": 8,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Cirurgia e prótese com finalidade só estética estão excluídas pela lei.",
+  "certeza": 99
+ },
+ {
+  "n": 9,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A correção cirúrgica da ginecomastia consta da lista, sem diretriz.",
+  "certeza": 55
+ },
+ {
+  "n": 10,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O sensor de glicose de uso em casa não está na lista e não é ligado a uma cirurgia.",
+  "certeza": 90
+ },
+ {
+  "n": 11,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O DIU hormonal para contracepção, com a colocação, está na lista e vale para plano ambulatorial.",
+  "certeza": 80
+ },
+ {
+  "n": 12,
+  "veredito": "cobre-com-regra",
+  "regra": "69",
+  "frase": "A OCT é coberta nas situações da diretriz, que incluem o edema macular diabético.",
+  "certeza": 94
+ },
+ {
+  "n": 13,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Fechar o espaço entre os dentes só pela aparência é estético e não é coberto.",
+  "certeza": 90
+ },
+ {
+  "n": 14,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A sedação com óxido nitroso não está na lista odontológica.",
+  "certeza": 82
+ },
+ {
+  "n": 15,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O doppler colorido das artérias das pernas está na lista, sem diretriz.",
+  "certeza": 92
+ },
+ {
+  "n": 16,
+  "veredito": "cobre-com-regra",
+  "regra": null,
+  "frase": "O implante coclear é coberto quando os critérios da diretriz são atendidos, como surdez profunda em criança pequena sem resultado com aparelho.",
+  "certeza": 95
+ },
+ {
+  "n": 17,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A incisão e drenagem de abscesso na boca está na lista odontológica.",
+  "certeza": 96
+ },
+ {
+  "n": 18,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A esclerose percutânea guiada por imagem é feita sem internação e consta da lista.",
+  "certeza": 55
+ },
+ {
+  "n": 19,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Óculos não são prótese ligada a cirurgia, então o plano não é obrigado a pagar.",
+  "certeza": 98
+ },
+ {
+  "n": 20,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Se a cirurgia é estética, o hospital e a anestesia dela também ficam fora da cobertura.",
+  "certeza": 95
+ },
+ {
+  "n": 21,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A pesquisa de toxoplasma por PCR no líquido amniótico consta da lista para a gestação.",
+  "certeza": 60
+ },
+ {
+  "n": 22,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O onlay de porcelana não está na lista odontológica, que prevê outros tipos de restauração.",
+  "certeza": 87
+ },
+ {
+  "n": 23,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O raio X do tórax está na lista.",
+  "certeza": 99
+ },
+ {
+  "n": 24,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Aparelho ortodôntico não está na cobertura obrigatória do plano odontológico.",
+  "certeza": 98
+ },
+ {
+  "n": 25,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A dentadura (prótese total) não está na lista obrigatória.",
+  "certeza": 96
+ },
+ {
+  "n": 26,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O painel amplo por NGS não é obrigatório hoje; só testes específicos previstos em diretriz.",
+  "certeza": 55
+ },
+ {
+  "n": 27,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A cirurgia de catarata com lente intraocular está na lista.",
+  "certeza": 96
+ },
+ {
+  "n": 28,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A radiografia panorâmica pedida pela dentista está na lista odontológica.",
+  "certeza": 68
+ },
+ {
+  "n": 29,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A retirada do tumor exige internação, que o plano de consultas e exames não cobre.",
+  "certeza": 92
+ },
+ {
+  "n": 30,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A dosagem de lindane não consta da lista obrigatória.",
+  "certeza": 50
+ },
+ {
+  "n": 31,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A cranioplastia é cirurgia com internação, fora do plano ambulatorial.",
+  "certeza": 98
+ },
+ {
+  "n": 32,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A extração simples de dente permanente está na lista odontológica.",
+  "certeza": 99
+ },
+ {
+  "n": 33,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O ferro na veia aplicado em clínica, fora de internação, não está entre os medicamentos obrigatórios.",
+  "certeza": 62
+ },
+ {
+  "n": 34,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A exérese de xantelasma palpebral consta da lista.",
+  "certeza": 55
+ },
+ {
+  "n": 35,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O teste tuberculínico (PPD) está na lista e vale para plano ambulatorial.",
+  "certeza": 88
+ },
+ {
+  "n": 36,
+  "veredito": "cobre-com-regra",
+  "regra": null,
+  "frase": "A prostatectomia radical assistida por robô entrou na lista para câncer de próstata, seguindo diretriz.",
+  "certeza": 72
+ },
+ {
+  "n": 37,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Remédio de aplicação em casa como o Mounjaro para diabetes está fora da cobertura obrigatória.",
+  "certeza": 96
+ },
+ {
+  "n": 38,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Wegovy aplicado em casa é remédio domiciliar, que o plano não é obrigado a pagar.",
+  "certeza": 97
+ },
+ {
+  "n": 39,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A redução das mamas por tamanho e dor nas costas não está na lista obrigatória.",
+  "certeza": 85
+ },
+ {
+  "n": 40,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A acupuntura está na lista para planos com consultas, sem diretriz.",
+  "certeza": 85
+ }
+]

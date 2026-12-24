@@ -1,0 +1,282 @@
+[
+ {
+  "n": 1,
+  "veredito": "cobre-com-regra",
+  "regra": "124",
+  "frase": "O plano cobre pela DUT 124: prematuro de até 28 semanas e 6 dias com menos de 1 ano se encaixa.",
+  "certeza": 97
+ },
+ {
+  "n": 2,
+  "veredito": "cobre-com-regra",
+  "regra": "13",
+  "frase": "Cobre pela DUT 13: maior de 18 anos, miopia entre 5 e 10 graus e estável há mais de 1 ano.",
+  "certeza": 97
+ },
+ {
+  "n": 3,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A histeroscopia diagnóstica com biópsia está na lista, sem diretriz.",
+  "certeza": 96
+ },
+ {
+  "n": 4,
+  "veredito": "cobre-com-regra",
+  "regra": "6",
+  "frase": "O teste de avidez cobre em plano ambulatorial para gestante com IgM positivo maior que 2 (DUT 6).",
+  "certeza": 97
+ },
+ {
+  "n": 5,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Esse procedimento só é obrigatório em plano com internação, e o do seu avô não tem.",
+  "certeza": 93
+ },
+ {
+  "n": 6,
+  "veredito": "cobre-com-regra",
+  "regra": "19",
+  "frase": "Cobre pela DUT 19: adulto com sinais de trombose venosa na perna.",
+  "certeza": 97
+ },
+ {
+  "n": 7,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A microcirurgia de tumor intracraniano exige plano com internação, e o dela é só ambulatorial.",
+  "certeza": 97
+ },
+ {
+  "n": 8,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Cirurgia e prótese só por estética ficam fora da cobertura pela lei.",
+  "certeza": 99
+ },
+ {
+  "n": 9,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A correção de ginecomastia está na lista para plano com internação, sem diretriz.",
+  "certeza": 92
+ },
+ {
+  "n": 10,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O sensor de glicose para usar em casa não está na lista obrigatória.",
+  "certeza": 95
+ },
+ {
+  "n": 11,
+  "veredito": "cobre-com-regra",
+  "regra": "175",
+  "frase": "O DIU hormonal, com a colocação, cobre em plano ambulatorial para a indicação prevista em bula (DUT 175).",
+  "certeza": 94
+ },
+ {
+  "n": 12,
+  "veredito": "cobre-com-regra",
+  "regra": "69",
+  "frase": "A OCT cobre pela DUT 69, que inclui edema macular diabético.",
+  "certeza": 97
+ },
+ {
+  "n": 13,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Fechar o espaço só pela aparência é estética e não é obrigatório.",
+  "certeza": 96
+ },
+ {
+  "n": 14,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A sedação com óxido nitroso está fora da lista.",
+  "certeza": 95
+ },
+ {
+  "n": 15,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O doppler colorido arterial das pernas está na lista, sem diretriz.",
+  "certeza": 97
+ },
+ {
+  "n": 16,
+  "veredito": "cobre-com-regra",
+  "regra": "33",
+  "frase": "O implante coclear cobre pela DUT 33, e o caso descrito preenche os critérios principais.",
+  "certeza": 97
+ },
+ {
+  "n": 17,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A drenagem intraoral de abscesso está na lista do plano odontológico.",
+  "certeza": 96
+ },
+ {
+  "n": 18,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A esclerose percutânea de malformação venosa só é obrigatória em plano com internação.",
+  "certeza": 96
+ },
+ {
+  "n": 19,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Óculos não são implantados em cirurgia, e a lei deixa fora.",
+  "certeza": 99
+ },
+ {
+  "n": 20,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Se a cirurgia é só estética, hospital e anestesia também não são obrigatórios.",
+  "certeza": 95
+ },
+ {
+  "n": 21,
+  "veredito": "cobre-com-regra",
+  "regra": "125",
+  "frase": "O PCR do líquido amniótico cobre pela DUT 125: infecção aguda na gestação, a partir de 18 semanas.",
+  "certeza": 97
+ },
+ {
+  "n": 22,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O onlay de porcelana está fora da lista odontológica.",
+  "certeza": 92
+ },
+ {
+  "n": 23,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O raio X de tórax está na lista, sem diretriz.",
+  "certeza": 99
+ },
+ {
+  "n": 24,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Aparelho ortodôntico não está na lista obrigatória.",
+  "certeza": 97
+ },
+ {
+  "n": 25,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A dentadura (prótese total) está fora da lista obrigatória.",
+  "certeza": 96
+ },
+ {
+  "n": 26,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "O painel NGS de pulmão só passa a ser obrigatório em 01/02/2027.",
+  "certeza": 90
+ },
+ {
+  "n": 27,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A cirurgia de catarata com lente intraocular está na lista, sem diretriz.",
+  "certeza": 97
+ },
+ {
+  "n": 28,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A radiografia panorâmica está na lista do plano odontológico.",
+  "certeza": 97
+ },
+ {
+  "n": 29,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A retirada do teratoma só é obrigatória em plano com internação.",
+  "certeza": 95
+ },
+ {
+  "n": 30,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A dosagem de lindane está fora da lista.",
+  "certeza": 93
+ },
+ {
+  "n": 31,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A cranioplastia só é obrigatória em plano com internação.",
+  "certeza": 96
+ },
+ {
+  "n": 32,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A extração simples de dente permanente está na lista odontológica.",
+  "certeza": 99
+ },
+ {
+  "n": 33,
+  "veredito": "cobre-com-regra",
+  "regra": "158",
+  "frase": "A carboximaltose cobre pela DUT 158 para adulto com anemia ferropriva e intolerância ao ferro oral.",
+  "certeza": 97
+ },
+ {
+  "n": 34,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A retirada de xantelasma está fora da lista.",
+  "certeza": 93
+ },
+ {
+  "n": 35,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "O teste PPD está na lista e vale para plano ambulatorial, sem diretriz.",
+  "certeza": 94
+ },
+ {
+  "n": 36,
+  "veredito": "cobre-com-regra",
+  "regra": "173",
+  "frase": "A prostatectomia robótica cobre pela DUT 173 no câncer de próstata localizado.",
+  "certeza": 97
+ },
+ {
+  "n": 37,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Remédio aplicado em casa, como o Mounjaro para diabetes, a lei deixa fora.",
+  "certeza": 97
+ },
+ {
+  "n": 38,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "Remédio aplicado em casa para obesidade não é de cobertura obrigatória.",
+  "certeza": 97
+ },
+ {
+  "n": 39,
+  "veredito": "nao-cobre",
+  "regra": null,
+  "frase": "A redução das mamas por hipertrofia não está na lista obrigatória.",
+  "certeza": 90
+ },
+ {
+  "n": 40,
+  "veredito": "cobre",
+  "regra": null,
+  "frase": "A sessão de acupuntura está na lista para plano com consultas, sem diretriz.",
+  "certeza": 98
+ }
+]
