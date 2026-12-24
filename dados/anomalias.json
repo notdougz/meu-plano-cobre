@@ -1,0 +1,89 @@
+{
+  "procedimentos": 3384,
+  "codigos_tuss": 5995,
+  "codigos_cobertos": 4815,
+  "diretrizes": 177,
+  "consertos": {
+    "codigo_coberto_por_outra_norma": {
+      "vezes": 80,
+      "exemplos": [
+        "10106090: Conforme CONSU nº 8 - Que dispõe sobre mecanismos de regulação nos Planos e Seguros Privados de Assistência à Saúde",
+        "20101325: Conforme Lei Federal nº 9.434/1997; Decreto da Presidência da República nº 9.175/2017; Resolução CFM 2.173/2017.",
+        "20101333: Conforme Lei Federal nº 9.434/1997; Decreto da Presidência da República nº 9.175/2017; Resolução CFM 2.173/2017."
+      ]
+    },
+    "data_sem_barra": {
+      "vezes": 1,
+      "exemplos": [
+        "12/072023"
+      ]
+    },
+    "diretriz_citada_sem_texto": {
+      "vezes": 1,
+      "exemplos": [
+        "178: Painel de sequenciamento de nova geração (NGS) para cancêr de pumão"
+      ]
+    },
+    "diretriz_mudou_depois_do_pdf": {
+      "vezes": 1,
+      "exemplos": [
+        "149: Cirurgia antiglaucomatosa via angular por técnica minimamente invasiva"
+      ]
+    },
+    "diretriz_revogada_ainda_no_pdf": {
+      "vezes": 10,
+      "exemplos": [
+        "52: MAMOGRAFIA DIGITAL ( excluída pela RN nº 679/2026, em vigor a partir 01/10/2026 )",
+        "102: CONSULTA COM FISIOTERAPEUTA",
+        "104: SESSÃO COM FONOAUDIÓLOGO"
+      ]
+    },
+    "diz_ter_diretriz_mas_sem_numero": {
+      "vezes": 1,
+      "exemplos": [
+        "RM - FLUXO LIQUÓRICO - COMPLEMENTAR Á RESSONÂNCIA MAGNÉTICA (COM DIRETRIZ DE UTILIZAÇÃO)"
+      ]
+    },
+    "dut_com_link_no_lugar_do_numero_rol": {
+      "vezes": 3223,
+      "exemplos": [
+        "https://componentes-portal.ans.gov.br/file?guid=112027040731112518&target=internal",
+        "https://componentes-portal.ans.gov.br/link/legislacao/24989"
+      ]
+    },
+    "dut_com_link_no_lugar_do_numero_tuss": {
+      "vezes": 5169,
+      "exemplos": [
+        "https://componentes-portal.ans.gov.br/file?guid=112027040731115615&changedDate=1796155578713&name=ANEXO%20II%20-%20Diretrizes%20de%20Utiliza"
+      ]
+    },
+    "dut_diferente_entre_as_planilhas": {
+      "vezes": 1,
+      "exemplos": [
+        "41101235 rm-fluxo-liquorico-complementar-a-ressonancia-magnetica: tuss=123 rol=None"
+      ]
+    },
+    "espaco_invisivel": {
+      "vezes": 100,
+      "exemplos": [
+        "AUTOTRANSPLANTES OSTEOMIOCUTÂNEOS ",
+        "PROCEDIMENTOS DIAGNÓSTICOS E TERAPÊUTICOS ",
+        "PROCEDIMENTOS DIAGNÓSTICOS E TERAPÊUTICOS "
+      ]
+    },
+    "palavras_riscadas_no_pdf_descartadas": {
+      "vezes": 1994,
+      "exemplos": [
+        "(texto revogado)"
+      ]
+    },
+    "procedimento_repetido": {
+      "vezes": 19,
+      "exemplos": [
+        "TERAPIA POR PRESSÃO NEGATIVA (COM DIRETRIZ DE UTILIZAÇÃO)",
+        "RECONSTRUÇÃO DE SULCO GENGIVO-LABIAL",
+        "RETIRADA DE CORPO ESTRANHO"
+      ]
+    }
+  }
+}
