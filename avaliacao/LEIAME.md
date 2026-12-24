@@ -1,61 +1,83 @@
 # Como eu sei se a busca presta
 
-Três folhas de perguntas, cada uma com um dono diferente:
+Seis folhas de perguntas. Metade eu pude olhar enquanto mexia na busca. As outras foram abertas uma
+vez cada, com a busca já congelada e enviada para o GitHub.
 
-| Folha | Quem escreveu | Pode olhar? | Perguntas |
-| --- | --- | --- | --- |
-| `perguntas-dev.json` | junto com a busca | sim, foi feita para isso | 135 |
-| `perguntas-validacao.json` | outro modelo, a partir de um sorteio, sem ver a busca | sim | 117 |
-| `perguntas-prova.json` | o mesmo modelo, do mesmo sorteio | **não: aberta uma vez, no fim** | 118 |
+| Folha | De onde vieram as perguntas | Quantas |
+| --- | --- | --- |
+| `perguntas-dev.json` | escritas junto com a busca | 135 |
+| `perguntas-validacao.json` | outro modelo, a partir de um sorteio, sem ver a busca | 117 |
+| `reais-abertas.json` | o que o Brasil digita depois de "plano de saúde cobre" no Google e no DuckDuckGo | 198 |
+| **`perguntas-prova-1.json`** | mesmo sorteio da validação. Aberta no commit `30ed350` | 118 |
+| **`perguntas-prova-2.json`** | sorteio novo, sem repetir procedimento. Aberta no commit `3ee2fad` | 119 |
+| **`reais-fechadas.json`** | as outras 40% das frases reais, separadas antes de alguém ler. Aberta no commit `3ee2fad` | 132 |
 
-O sorteio (`sortear.py`) pega 90 procedimentos do que o Brasil mais pede, 90 da lista inteira com a
-mesma chance para todos, e 60 códigos que oficialmente ficam fora. Quem escreveu recebeu só o nome
-oficial e a instrução de perguntar como paciente.
+O sorteio (`sortear.py`) mistura procedimentos do que o Brasil mais pede, da lista inteira com a
+mesma chance para todos, e códigos que oficialmente ficam fora. Quem escreve recebe só o nome oficial
+e a [instrução](INSTRUCAO.md) de perguntar como paciente. O gabarito das frases reais foi feito por
+outro modelo, com esta [instrução](INSTRUCAO-GABARITO.md), sem ver a busca.
 
-## A busca, peça por peça
+## As duas provas
 
 Resposta certa em primeiro lugar:
 
-| | desenvolvimento | validação | prova |
+| | prova 1 | prova 2 | frases reais |
 | --- | --- | --- | --- |
-| só o nome oficial (BM25) | 29,4% | 64,1% | 55,9% |
-| + termos da TUSS e começo do nome | 32,8% | 63,2% | 58,5% |
-| + gramática do mediquês | 58,8% | 76,1% | 68,6% |
-| + erro de digitação | 63,0% | 76,9% | 67,8% |
-| + apelidos | 95,0% | 77,8% | 71,2% |
-| + uso real (TISS) | 97,5% | 80,3% | 69,5% |
+| só o nome oficial (BM25) | 55,9% | 51,3% | 32,4% |
+| + termos da TUSS e começo do nome | 58,5% | 52,9% | 31,5% |
+| + gramática do mediquês | 68,6% | 58,0% | 38,0% |
+| + erro de digitação | 67,8% | 62,2% | 38,9% |
+| + apelidos | 71,2% | 63,9% | 62,0% |
+| + uso real (TISS) | 69,5% | 68,1% | 64,8% |
+| + jeito de falar, escrito por IA antes | não existia | 81,5% | 71,3% |
+| + encaixe | não existia | **81,5%** | **75,9%** |
+| entre as 5 primeiras | 85,6% | 91,6% | 82,4% |
 
-Entre as cinco primeiras, a prova dá 85,6%.
+A prova 1 deu 69,5% numa busca que acertava 97,5% da folha que eu mesmo tinha escrito. É para isso
+que existe prova: a minha folha media o quanto eu tinha decorado. O que faltava era vocabulário, e
+vocabulário não se conserta com fórmula. Oito leituras do Claude descreveram cada procedimento do
+jeito que gente fala ("guarda-chuvinha na veia" para o filtro de veia cava), uma vez só, em
+`dados/fala.json`. A prova 2 mede o resultado.
 
-A distância entre 97,5% e 69,5% é o motivo de existir prova. A folha que eu mesmo escrevi mede
-quanto eu decorei; a que eu nunca vi mede quanto a busca sabe. O uso real ajudou nas duas folhas
-que eu podia olhar e atrapalhou um pouco na que eu não podia. Deixei como estava: mexer depois de
-ver a prova seria colar.
+O encaixe não subiu a prova 2. Ficou porque é ele que segura o carimbo.
 
 ## O carimbo
 
 Para quem pergunta, a posição importa menos que o veredito. O carimbo só bate quando a pergunta
-aparece no resultado e os primeiros colocados concordam entre si. Senão a página mostra as opções
-ou diz que não achou.
+aparece no resultado, o resultado não traz um detalhe que a pessoa não falou, e os primeiros
+colocados concordam entre si. Senão a página mostra as opções ou diz que não achou.
 
-| | certo | errado | "escolha qual" | "não achei" | inventou |
-| --- | --- | --- | --- | --- | --- |
-| desenvolvimento (135) | 102 | 0 | 23 | 10 | 0 |
-| validação (117) | 97 | 0 | 17 | 3 | 0 |
-| **prova (118)** | **80** | **1** | 20 | 17 | 0 |
+| | certo | errado | "escolha qual" | "não achei" |
+| --- | --- | --- | --- | --- |
+| prova 1 (118) | 80 | 1 | 20 | 17 |
+| prova 2 (119) | 83 | 1 | 26 | 9 |
+| frases reais (132) | 81 | 7 | 37 | 7 |
 
-O erro da prova: "teste rápido de vírus respiratório" virou o teste do vírus sincicial, que está na
-lista com regra. A resposta esperada era outro teste rápido, que está fora.
+Os oito erros da segunda abertura:
+
+- "colocar antibiótico dentro da pleura" respondeu como remédio de usar em casa. Faltava exigir que a
+  regra da lei cobrisse a pergunta, e não uma palavra dela. Corrigido.
+- "transplante capilar" e "implante capilar" saíram como estética. Quase sempre é, mas existe na
+  lista a cirurgia para quem perdeu cabelo em acidente. Agora mostra os dois lados.
+- "sedação" e "sedação odontológica": a regra da anestesia vale para o hospital, e a do dentista está
+  fora. A segunda foi corrigida.
+- "prótese dentária": a total está fora, a coroa está dentro com regra. Continua errado.
+- "lipomastia" virou ginecomastia. Continua errado: a diferença é um exame, não uma palavra.
+- "musicoterapia": o gabarito dizia que não existia. Existe, com o código TUSS 50001213, ligado às
+  sessões de terapia. Contei como erro mesmo assim, porque a nota é a do dia da prova.
+
+Depois de abertas, as folhas viram estudo. A próxima mudança grande na busca precisa de prova nova.
 
 ## O que ficou de fora, com número
 
 `embeddings.py` testa busca por significado com dois modelos. Na folha de validação a melhor mistura
 subiu de 80,3% para 84,6% em primeiro lugar, e na de desenvolvimento caiu de 97,5% para 88,3%. Não
-entrou: põe um modelo dentro do servidor e troca acerto certo por acerto duvidoso.
+entrou: põe um modelo dentro do servidor e troca acerto certo por acerto duvidoso. Escrever o jeito de
+falar antes deu mais (de 68,1% para 81,5% na prova 2) e custa zero na hora da pergunta.
 
 ## Rodar de novo
 
 ```sh
-node avaliacao/avaliar-busca.ts ./perguntas-validacao.json --erros
+node avaliacao/avaliar-busca.ts ./perguntas-prova-2.json --erros
 node avaliacao/avaliar-carimbo.ts --erros
 ```

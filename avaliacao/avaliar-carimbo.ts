@@ -16,6 +16,8 @@ import { lerPerguntas, type Pergunta } from "./avaliar-busca.ts";
 
 export const HOJE = "2026-12-24";
 
+export const FOLHAS = ["dev", "validacao", "prova-1", "prova-2"].map((f) => `./perguntas-${f}.json`).concat("./reais-abertas.json", "./reais-fechadas.json");
+
 export interface Conta {
   certo: number;
   errado: number;
@@ -53,7 +55,7 @@ export function julgar(cobertura: Cobertura, perguntas: Pergunta[], cortes: Part
 if (import.meta.main) {
   const folhas = process.argv.slice(2).filter((a) => a.endsWith(".json"));
   const cobertura = new Cobertura(rol, new Busca(rol, frequencia.codigos, fala));
-  for (const folha of folhas.length ? folhas : ["./perguntas-dev.json", "./perguntas-validacao.json", "./perguntas-prova-1.json", "./reais-abertas.json"]) {
+  for (const folha of folhas.length ? folhas : FOLHAS) {
     const perguntas = lerPerguntas(folha);
     const ruins: string[] = [];
     console.log(folha.padEnd(30), String(perguntas.length).padStart(4), julgar(cobertura, perguntas, {}, (l) => ruins.push(l)));
