@@ -43,6 +43,8 @@ let digitando = 0;
 /** bate as letras na máquina, até 340 ms no total */
 function datilografar(onde: HTMLElement, texto: string): void {
   clearInterval(digitando);
+  onde.classList.toggle("comprido", texto.length > 120 && texto.length <= 220);
+  onde.classList.toggle("enorme", texto.length > 220);
   if (onde.dataset.texto === texto) return;
   onde.dataset.texto = texto;
   if (calmo.matches || texto.length < 3) {
@@ -118,7 +120,8 @@ export interface AoAgir {
 function acoesDoItem(item: ItemPublico, agir: AoAgir, veioDaLista: boolean): void {
   const botoes: HTMLElement[] = [];
   if (item.regra) botoes.push(botao(`Ler a regra ${item.regra.numero}`, () => agir.lerRegra(item.regra!.numero)));
-  if (item.situacao === "na-lista" || item.situacao === "com-regra") {
+  // plano errado não ganha pedido pronto: a lista não obriga aquele plano
+  if (item.noSeuPlano !== false && (item.situacao === "na-lista" || item.situacao === "com-regra")) {
     const b = botao("Copiar para mandar ao plano", () => agir.copiar(b, item));
     botoes.push(b);
   }
