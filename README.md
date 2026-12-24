@@ -80,7 +80,7 @@ instrução escondida para o assistente. Se voltasse, a ferramenta viraria caron
 | Resposta certa em primeiro lugar, 119 perguntas lacradas | 81,5% (51,3% só com o nome oficial) |
 | Carimbo nessas perguntas | 83 certos, 1 errado, 26 "escolha qual", 9 "não achei" |
 | 132 frases reais, do que o Brasil digita em buscador | 81 certos, 7 errados, 37 "escolha qual", 7 "não achei" |
-| 300 perguntas diferentes ao mesmo tempo | nenhuma resposta trocada, em cerca de 0,5 s |
+| 300 perguntas diferentes ao mesmo tempo | nenhuma resposta trocada, em menos de 1 s |
 
 As folhas lacradas foram abertas uma vez, com a busca já congelada no GitHub, e a nota que vale é a
 daquele dia. Quem escreveu as 119 foi outro modelo, fazendo papel de paciente. Nas frases reais a
