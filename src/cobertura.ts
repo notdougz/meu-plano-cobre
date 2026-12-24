@@ -1,5 +1,7 @@
 /** Transforma linha da lista em resposta: está, está com regra, só começa depois ou não está. */
 import type { Achado, Busca } from "./busca.ts";
+import { normaDaPergunta, type Norma } from "./normas.ts";
+import { termos, termosDaPergunta } from "./texto.ts";
 import type { CodigoTuss, Diretriz, Procedimento, Rol, Segmento } from "./tipos.ts";
 
 export type Situacao = "na-lista" | "com-regra" | "ainda-nao-vale" | "fora";
@@ -40,8 +42,13 @@ export interface Resposta {
   noSeuPlano?: boolean;
   regra?: { numero: string; titulo: string; pagina: number; atual: boolean };
   valeDesde?: string;
+  /** quando o próprio nome oficial exclui o que a pessoa pediu: "(exceto para reversão de vasectomia)" */
+  excecao?: string;
   normas: string[];
+  /** em quantos dias úteis o plano tem que marcar */
   prazo?: Prazo;
+  /** o máximo de espera, em dias corridos, para quem acabou de contratar */
+  carencia?: Prazo;
   capitulo: string[];
 }
 
@@ -58,6 +65,10 @@ function prazo(p: Procedimento): Prazo | undefined {
   if (LABORATORIO.test(p.subgrupo) || LABORATORIO.test(p.grupo)) return { dias: 3, porque: "exame de laboratório" };
   return { dias: 10, porque: "exame, sessão ou tratamento sem internação" };
 }
+
+/** Carência máxima da Lei 9.656/1998, art. 12, inciso V. O contrato pode pedir menos, nunca mais. */
+const carencia = (p: Procedimento): Prazo =>
+  /^parto|cesari/i.test(p.nome) ? { dias: 300, porque: "parto a termo" } : { dias: 180, porque: "demais casos; urgência e emergência, 24 horas" };
 
 export class Cobertura {
   readonly #rol: Rol;
@@ -112,6 +123,7 @@ export class Cobertura {
       ...(comeca ? { valeDesde: comeca } : {}),
       normas: p.normas,
       ...(quando ? { prazo: quando } : {}),
+      carencia: carencia(p),
       capitulo: [p.capitulo, p.grupo, p.subgrupo],
     };
   }
@@ -122,22 +134,49 @@ export class Cobertura {
 
   /**
    * Responde uma pergunta escrita do jeito da pessoa. Só carimba quando dá para carimbar:
-   * a pergunta tem que aparecer no resultado, e os primeiros colocados têm que concordar
-   * entre si. "Varizes pélvicas" por vídeo ou aberta são duas linhas, mas a resposta é uma só.
+   *
+   * - a pergunta tem que aparecer no resultado (cobertura);
+   * - o resultado não pode trazer um detalhe importante que a pessoa não falou (encaixe);
+   * - os primeiros colocados têm que concordar entre si. "Varizes pélvicas" por vídeo ou
+   *   aberta são duas linhas, mas a resposta é uma só.
    */
-  perguntar(pergunta: string, opcoes: { plano?: Plano | undefined; hoje?: string; limite?: number; cortes?: Cortes } = {}): Consulta {
-    const cortes = opcoes.cortes ?? CORTES;
+  perguntar(pergunta: string, opcoes: { plano?: Plano | undefined; hoje?: string; limite?: number; cortes?: Partial<Cortes> } = {}): Consulta {
+    const cortes = { ...CORTES, ...opcoes.cortes };
+    const doQueFala = termosDaPergunta(pergunta);
     const achados = this.#busca.buscar(pergunta, { limite: opcoes.limite ?? 8 });
     const itens = achados.flatMap((a) => {
       const r = this.ver(a.id, opcoes);
-      return r ? [{ ...r, achado: a }] : [];
+      return r ? [{ ...this.#comExcecao(r, doQueFala), achado: a }] : [];
     });
     const [primeiro] = itens;
-    if (!primeiro || primeiro.achado.cobertura < cortes.mostrar) return { certeza: "nao-achei", itens };
-    const empatados = itens.filter((i) => i.achado.pontos >= primeiro.achado.pontos * cortes.empate);
+    const bateu = (i: (typeof itens)[number]) => i.achado.cobertura >= cortes.carimbar && i.achado.encaixe >= cortes.encaixar;
+
+    const lei = normaDaPergunta(doQueFala);
+    // a lei só responde sozinha quando a lista não tem coisa melhor: "remédio" é da lei, "remédio para câncer" é da lista
+    const melhorNaLista = primeiro && bateu(primeiro) && lei && primeiro.achado.cobertura > lei.quando.length / doQueFala.length;
+    if (lei?.certeza && (lei.norma.tipo === "ausente" || !melhorNaLista)) {
+      return { certeza: "norma", norma: lei.norma, itens };
+    }
+    const comNorma = lei ? { norma: lei.norma } : {};
+    // metade da pergunta em um nome que ainda por cima sobra é coincidência: "massagem relaxante" não é "massagem prostática"
+    const longe = (i: (typeof itens)[number]) => i.achado.cobertura < cortes.mostrar || (i.achado.cobertura < cortes.carimbar && i.achado.encaixe < cortes.metade);
+    if (!primeiro || longe(primeiro)) return { certeza: "nao-achei", itens, ...comNorma };
+    // empata quem chegou perto na nota e quem responde à pergunta inteira sem sobrar nada
+    const empatados = itens.filter(
+      (i) => i.achado.pontos >= primeiro.achado.pontos * cortes.empate || Math.min(i.achado.cobertura, i.achado.encaixe) >= cortes.inteiro,
+    );
     const concordam = empatados.every((i) => i.situacao === primeiro.situacao);
-    if (primeiro.achado.cobertura < cortes.carimbar || !concordam) return { certeza: "escolha", itens };
+    // pergunta com dois lados nunca ganha carimbo: "botox" está na lista para espasmo e fora para ruga
+    if (lei || !concordam || !bateu(primeiro)) return { certeza: "escolha", itens, ...comNorma };
     return { certeza: "carimbo", itens };
+  }
+
+  #comExcecao(r: Resposta, doQueFala: string[]): Resposta {
+    const excecao = r.nome.match(/\b(?:exceto|exclui)\s+([^)]+)/i)?.[1];
+    if (!excecao) return r;
+    const pedida = termos(excecao);
+    if (!pedida.length || !pedida.every((t) => doQueFala.includes(t))) return r;
+    return { ...r, situacao: "fora", carimbo: CARIMBO.fora, excecao: excecao.trim() };
   }
 }
 
@@ -148,12 +187,20 @@ export interface Cortes {
   carimbar: number;
   /** quem chega a esta fração da nota do primeiro precisa concordar com ele */
   empate: number;
+  /** abaixo disto o nome oficial tem um detalhe que a pessoa não falou */
+  encaixar: number;
+  /** acima disto, pergunta e nome dizem a mesma coisa */
+  inteiro: number;
+  /** se só parte da pergunta apareceu, o nome precisa caber pelo menos isto nela */
+  metade: number;
 }
 
 /** Saíram de avaliacao/avaliar-carimbo.ts, nas folhas de desenvolvimento e validação. */
-export const CORTES: Cortes = { mostrar: 0.45, carimbar: 0.7, empate: 0.8 };
+export const CORTES: Cortes = { mostrar: 0.5, carimbar: 0.7, empate: 0.85, encaixar: 0.55, inteiro: 0.95, metade: 0.5 };
 
 export interface Consulta {
-  certeza: "carimbo" | "escolha" | "nao-achei";
+  certeza: "carimbo" | "escolha" | "norma" | "nao-achei";
+  /** resposta que vem da lei, e não da lista; em "escolha", entra como aviso */
+  norma?: Norma;
   itens: (Resposta & { achado: Achado })[];
 }
