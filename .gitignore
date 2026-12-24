@@ -1,0 +1,8 @@
+node_modules/
+dist/
+pipeline/bruto/
+pipeline/__pycache__/
+pipeline/modelos/
+.venv/
+*.log
+.DS_Store

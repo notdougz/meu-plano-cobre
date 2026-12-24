@@ -1,0 +1,21 @@
+{
+  "rol": {
+    "titulo": "Rol de Procedimentos e Eventos em Saúde (Anexo I)",
+    "norma": "RN 465/2021, alterada até a RN 684/2026",
+    "arquivo": "rol.xlsx",
+    "url": "https://www.gov.br/ans/pt-br/acesso-a-informacao/participacao-da-sociedade/atualizacao-do-rol-de-procedimentos/Anexo_I_Rol_2021RN_465.2021_RN684.2026.xlsx"
+  },
+  "tuss": {
+    "titulo": "Correlação TUSS x Rol",
+    "norma": "TUSS 202611, RN 681 a 684/2026",
+    "arquivo": "tuss.xlsx",
+    "url": "https://www.gov.br/ans/pt-br/acesso-a-informacao/participacao-da-sociedade/atualizacao-do-rol-de-procedimentos/CorrelaoTUSS.202409Rol.2021_TUSS202611_RN681_682_683_684.2026.xlsx"
+  },
+  "dut": {
+    "titulo": "Diretrizes de Utilização (Anexo II)",
+    "norma": "RN 465/2021, alterada até a RN 682/2026",
+    "arquivo": "dut.pdf",
+    "url": "https://www.gov.br/ans/pt-br/acesso-a-informacao/participacao-da-sociedade/atualizacao-do-rol-de-procedimentos/Anexo_II_DUT_2021_RN_465.2021_RN682.2026.pdf"
+  },
+  "pagina": "https://www.gov.br/ans/pt-br/acesso-a-informacao/participacao-da-sociedade/atualizacao-do-rol-de-procedimentos"
+}
