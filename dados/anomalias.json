@@ -84,6 +84,12 @@
         "RECONSTRUÇÃO DE SULCO GENGIVO-LABIAL",
         "RETIRADA DE CORPO ESTRANHO"
       ]
+    },
+    "tabela_que_so_da_para_ler_no_pdf": {
+      "vezes": 1,
+      "exemplos": [
+        "54.6"
+      ]
     }
   }
 }

@@ -61,12 +61,23 @@ SIGLAS_EXTRAS = {
 }
 
 
+# A própria TUSS grita estas palavras; sem a lista elas virariam sigla ou perderiam a maiúscula de nome de gente.
+NAO_SAO_SIGLAS = {"microbiologia", "tandem"}
+NOMES_DE_GENTE = {
+    n.lower(): n for n in ("Epstein", "Barr", "Chiari", "Pemberton", "Ivy", "Gram", "Doppler", "Holter", "Mohs", "Swan", "Ganz", "Hodgkin")
+}
+
+
 def frase(nome: str, siglas: set[str]) -> str:
     """ULTRASSONOGRAFIA DE MAMAS -> Ultrassonografia de mamas, sem estragar RM, HIV e DIU."""
 
     def troca(m: re.Match[str]) -> str:
         p = m.group(0)
         baixa = p.lower()
+        if baixa in NAO_SAO_SIGLAS:
+            return baixa
+        if baixa in NOMES_DE_GENTE:
+            return NOMES_DE_GENTE[baixa]
         if baixa in siglas or baixa in SIGLAS_EXTRAS:
             return p.upper()
         if re.search(r"\d", p):
@@ -207,8 +218,9 @@ def compilar() -> None:
 
     procedimentos, usados = [], collections.Counter()
     for linha in por_nome.values():
-        curto = re.sub(r"\s*[-–]?\s*\(\s*COM DIRETRIZ(ES)? DE UTILIZAÇÃO\s*\)\s*$", "", linha["oficial"], flags=re.I)
-        if curto != linha["oficial"] and not linha["dut"]:
+        curto = re.sub(r"[\s(–-]*COM DIRETRIZ(ES)? DE UTILIZAÇÃO[\s)]*$", "", linha["oficial"], flags=re.I)
+        curto += ")" * (curto.count("(") - curto.count(")"))
+        if re.search("COM DIRETRIZ", linha["oficial"], re.I) and not linha["dut"]:
             anomalias["diz_ter_diretriz_mas_sem_numero"].append(linha["oficial"])
         ident = slug(curto)
         usados[ident] += 1

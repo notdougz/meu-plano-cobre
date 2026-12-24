@@ -208,6 +208,12 @@ def _enxugar(tabela: list[list[str | None]]) -> list[list[str]]:
     return [[f[i] for i in uteis] for f in completa if any(f)]
 
 
+def _embaralhado(texto: str) -> bool:
+    """T e x t o  e s p a ç a d o de tabela sobreposta: melhor apontar para o PDF do que publicar lixo."""
+    pedacos = texto.split()
+    return len(pedacos) > 60 and sum(len(p) == 1 for p in pedacos) / len(pedacos) > 0.5
+
+
 def _juntar_remedios(paginas: list[dict]) -> list[dict]:
     """Emenda a tabela que atravessa páginas: célula sem nome herda o nome do outro lado da quebra."""
     fileiras = []
@@ -236,6 +242,11 @@ def ler_dut(caminho: pathlib.Path, anomalias: dict[str, list]) -> dict[str, dict
     return montar(linhas, riscadas, anomalias)
 
 
+def _titulo(texto: str) -> str:
+    sem_numero = re.sub(r"^\d{1,3}\.\s*", "", texto)
+    return limpo(re.sub(r"\(?\s*COM DIRETRIZ(ES)? DE UTILIZAÇÃO\s*\)?", "", sem_numero, flags=re.I))
+
+
 def montar(linhas: list[dict], riscadas: int, anomalias: dict[str, list]) -> dict[str, dict]:
     anomalias["palavras_riscadas_no_pdf_descartadas"].extend(["(texto revogado)"] * riscadas)
 
@@ -262,7 +273,7 @@ def montar(linhas: list[dict], riscadas: int, anomalias: dict[str, list]) -> dic
         texto_titulo = limpo(" ".join(titulo))
         if not re.search(r"[A-ZÀ-Ý]{4}", texto_titulo):
             texto_titulo = limpo(" ".join(l["inteiro"] for l in bloco[:j]))
-        diretriz = {"numero": str(n), "titulo": re.sub(r"^\d{1,3}\.\s*", "", texto_titulo), "pagina": bloco[0]["pagina"], "partes": []}
+        diretriz = {"numero": str(n), "titulo": _titulo(texto_titulo), "pagina": bloco[0]["pagina"], "partes": []}
 
         cortes = [
             (k, m[1], m[2])
@@ -277,6 +288,11 @@ def montar(linhas: list[dict], riscadas: int, anomalias: dict[str, list]) -> dic
             blocos.append((sub, tit, trecho))
         for sub, tit, trecho in blocos:
             parte = {"numero": f"{n}.{sub}" if sub else str(n), "titulo": limpo(tit), "texto": paragrafos(trecho)}
+            embaralhados = [q for q in parte["texto"] if _embaralhado(q["t"])]
+            if embaralhados:
+                parte["texto"] = [q for q in parte["texto"] if q not in embaralhados]
+                parte["so_no_pdf"] = "Uma tabela desta diretriz só dá para ler no PDF da ANS."
+                anomalias["tabela_que_so_da_para_ler_no_pdf"].extend(parte["numero"] for _ in embaralhados)
             tabela = _enxugar([f for l in trecho if l.get("tabela") for f in l["tabela"]])
             remedios = _juntar_remedios([l["remedios"] for l in trecho if l.get("remedios")])
             if tabela:
