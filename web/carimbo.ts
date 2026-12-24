@@ -12,13 +12,17 @@ export const TINTAS: Record<Tinta, string> = { verde: "#0f6b3a", azul: "#1b46a5"
 
 const TINTA_DO_CARIMBO: Record<string, Tinta> = {
   "NA LISTA": "verde",
+  "NA LISTA, ESCOLHA QUAL": "verde",
   "É SEU DIREITO": "verde",
+  "É SEU DIREITO, SE FOR REPARADORA": "verde",
+  "DEPENDE DO CASO": "azul",
   "NA LISTA, COM REGRA": "azul",
   "AINDA NÃO VALE": "azul",
   "FORA DA LISTA": "vermelho",
   "FORA POR LEI": "vermelho",
   "NÃO NESTE PLANO": "vermelho",
   "ESCOLHA QUAL": "roxo",
+  "FALTA O PEDIDO": "roxo",
   "NÃO ACHEI": "cinza",
 };
 
@@ -82,9 +86,10 @@ export function marca(carimbo: string, linhaDeBaixo: string, semente: number): S
         no("rect", { x: 5, y: 5, width: 310, height: 122, rx: 12, fill: "none", stroke: cor, "stroke-width": 6 }),
         no("rect", { x: 13.5, y: 13.5, width: 293, height: 105, rx: 6, fill: "none", stroke: cor, "stroke-width": 1.8 }),
         ...conteudo,
-        texto(linhaDeBaixo, 113, 14.5, 750, { "letter-spacing": "0.05em" }),
       ]),
     ]),
+    // data e número de regra não podem falhar: letra pequena sai limpa
+    texto(linhaDeBaixo, 113, 14, 750, { "letter-spacing": "0.05em" }),
   ]);
   return svg;
 }
