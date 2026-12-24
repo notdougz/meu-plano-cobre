@@ -26,6 +26,8 @@ interface Ritmo {
   prazo: number;
 }
 const NORMAL: Ritmo = { dobra: 230, carimbo: 760, frase: 480, prazo: 320 };
+/** quem está só olhando não sabe o que vem: cada linha espera a anterior ser lida */
+const DE_DEMONSTRACAO: Ritmo = { dobra: 400, carimbo: 1300, frase: 1900, prazo: 1900 };
 const DE_FILME: Ritmo = { dobra: 520, carimbo: 1500, frase: 1900, prazo: 1700 };
 
 /** "inicio": folha limpa, com os exemplos. "escrever": a pessoa está trocando a pergunta. "resposta": carimbada. */
@@ -269,17 +271,20 @@ addEventListener("hashchange", abrirPeloEndereco);
 // trocar de idioma leva a pergunta junto
 $("outro-idioma").addEventListener("click", (e) => ((e.currentTarget as HTMLAnchorElement).hash = location.hash));
 
+/** antes de a folha se mexer, em ms: com a escrita, dá para ler com calma o título e a explicação, que somem na resposta */
+const LER_O_TITULO = 2600;
+
 /** Chegou agora: a folha se preenche sozinha uma vez. Qualquer toque para tudo e devolve o campo limpo. */
 async function demonstrar(): Promise<void> {
   const minha = vez;
   demonstrando = true;
-  await esperar(calmo() ? 0 : 500);
-  if (minha !== vez || !(await escrever(DEMONSTRACAO, 68, minha))) return;
-  await esperar(calmo() ? 0 : 260);
+  await esperar(calmo() ? 0 : LER_O_TITULO);
+  if (minha !== vez || !(await escrever(DEMONSTRACAO, 95, minha))) return;
+  await esperar(calmo() ? 0 : 800);
   if (minha !== vez) return;
   await apertar(carimbar);
   if (minha !== vez) return;
-  await perguntar(DEMONSTRACAO);
+  await perguntar(DEMONSTRACAO, { ritmo: DE_DEMONSTRACAO });
   demonstrando = false;
 }
 function darLugar(): void {
