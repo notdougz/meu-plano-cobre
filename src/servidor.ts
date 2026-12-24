@@ -103,15 +103,27 @@ function lerCorpo(req: IncomingMessage): Promise<string | undefined> {
   });
 }
 
+/**
+ * De quem é o pedido, segundo o cabeçalho que a hospedagem preenche. "x-forwarded-for" lê o primeiro
+ * endereço da lista, e "x-forwarded-for:-1" o último. Atrás de uma CDN que só acrescenta no fim, os
+ * da frente quem escreve é o próprio visitante.
+ */
+export function leitorDeEndereco(regra: string): (req: IncomingMessage) => string {
+  const [nome = "", posicao = "0"] = regra.toLowerCase().split(":");
+  return (req) => String(req.headers[nome] ?? "").split(",").at(Number(posicao))?.trim() || (req.socket.remoteAddress ?? "sem endereço");
+}
+
 export interface Opcoes {
   /** nomes aceitos no cabeçalho Host. Vazio aceita qualquer um, para o computador de quem desenvolve */
   hosts?: string[];
   indexar?: boolean;
   /** multiplica os limites por endereço; os testes de carga usam */
   folga?: number;
+  /** onde está o endereço de quem chama; ver leitorDeEndereco */
+  cabecalhoDoIp?: string;
 }
 
-export function criarServidor({ hosts = [], indexar = false, folga = 1 }: Opcoes = {}) {
+export function criarServidor({ hosts = [], indexar = false, folga = 1, cabecalhoDoIp = "x-forwarded-for" }: Opcoes = {}) {
   const pasta = fileURLToPath(new URL("../web/", import.meta.url));
   const arquivos = carregarPagina(pasta);
   const cobertura = new Cobertura(rol, new Busca(rol, frequencia.codigos, fala));
@@ -124,6 +136,7 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1 }: Opcoes
   // quem não é navegador não manda Origin; os que mandam são estes
   const origemValida = originValidation([...hosts, "localhost", "127.0.0.1", "claude.ai", "claude.com", "chatgpt.com"]);
 
+  const quemChama = leitorDeEndereco(cabecalhoDoIp);
   const porPessoa = new Limite(40 * folga, 4 * folga);
   // assistentes na nuvem chegam todos de poucos endereços
   const porAssistente = new Limite(240 * folga, 40 * folga);
@@ -202,8 +215,7 @@ export function criarServidor({ hosts = [], indexar = false, folga = 1 }: Opcoes
       const caminho = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
       if (caminho === "/saude") return responder(res, 200, { ok: true, node: process.version, lista: rol.versao.lista });
       if (caminho === "/mcp" || caminho.startsWith("/api/")) {
-        const quem = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0]!.trim();
-        const espera = (caminho === "/mcp" ? porAssistente : porPessoa).gastar(quem);
+        const espera = (caminho === "/mcp" ? porAssistente : porPessoa).gastar(quemChama(req));
         if (espera) return responder(res, 429, { erro: `calma, tente de novo em ${espera} s` }, { "retry-after": String(espera) });
       }
       if (caminho === "/mcp") {
@@ -230,7 +242,7 @@ export function ligar(): void {
   const porta = Number(process.env.PORT ?? 3000);
   const hosts = (process.env.HOSTS ?? "").split(",").filter(Boolean);
   const inicio = performance.now();
-  const servidor = criarServidor({ hosts, indexar: process.env.INDEXAR === "sim" });
+  const servidor = criarServidor({ hosts, indexar: process.env.INDEXAR === "sim", ...(process.env.IP_HEADER ? { cabecalhoDoIp: process.env.IP_HEADER } : {}) });
   servidor.listen(porta, () => console.log(`Meu plano cobre? na porta ${porta}, ligado em ${Math.round(performance.now() - inicio)} ms`));
   process.on("SIGTERM", () => servidor.close(() => process.exit(0)));
 }

@@ -101,6 +101,15 @@ test("quem insiste espera, e um endereço não gasta a vez do outro", () => {
   assert.equal(pequeno.gastar("ip-4999", agora), 1);
 });
 
+test("inventar endereço no cabeçalho não renova a vez", async () => {
+  const atrasDaCdn = await ligarParaTeste({ folga: 1, cabecalhoDoIp: "x-forwarded-for:-1" });
+  const pedir = async (de: string) => (await fetch(`${atrasDaCdn}/api/sobre`, { headers: { "x-forwarded-for": de } })).status;
+  // a CDN escreve o endereço de verdade no fim; os da frente o visitante inventa
+  const status = await Promise.all(Array.from({ length: 60 }, (_, i) => pedir(`10.0.0.${i}, 203.0.113.7`)));
+  assert.ok(status.filter((s) => s === 429).length >= 10, `${status.filter((s) => s === 429).length} barrados`);
+  assert.equal(await pedir("10.0.0.1, 203.0.113.8"), 200);
+});
+
 test("trezentas perguntas de uma vez saem todas certas", async () => {
   const perguntas = ["tirar a vesícula", "ressonância do joelho", "clareamento dental", "ozempic", "cirurgia bariátrica"];
   const esperado = await Promise.all(perguntas.map(async (p) => ((await (await perguntar(JSON.stringify({ pergunta: p }))).json()) as { carimbo: string }).carimbo));
