@@ -68,6 +68,26 @@ Os oito erros da segunda abertura:
 
 Depois de abertas, as folhas viram estudo. A próxima mudança grande na busca precisa de prova nova.
 
+## Depois da prova
+
+Uma revisão de fora achou o que as folhas não tinham: sintoma ("dor no peito" saía carimbada como
+exame), pedido largo ("ressonância") e direito que vem da Justiça, e não da lista. As frases dela, e
+outras parecidas, viraram teste (`testes/frases.test.ts`). A nota das provas acima não muda, porque é a
+do dia em que foram abertas. O que `npm run piso` segura hoje, com as mesmas folhas:
+
+| | carimbo certo, antes | agora | errado, antes | agora |
+| --- | --- | --- | --- | --- |
+| desenvolvimento (135) | 109 | 116 | 0 | 0 |
+| validação (117) | 96 | 98 | 0 | 0 |
+| prova 1 (118) | 90 | 90 | 0 | 0 |
+| prova 2 (119) | 83 | 85 | 0 | 0 |
+| frases reais, abertas (198) | 142 | 145 | 2 | 2 |
+| frases reais, fechadas (132) | 88 | 87 | 4 | 4 |
+
+Duas dessas melhoras não são da busca. O gabarito de "silicone pos bariatrica" e o de "fiz bariátrica,
+sou homem, o plano cobre cirurgia pra tirar a pele do peito?" só aceitavam "fora da lista", e o STJ
+manda cobrir a reparadora (Tema 1.069). Corrigi o gabarito, com a decisão anotada ao lado.
+
 ## O que ficou de fora, com número
 
 `embeddings.py` testa busca por significado com dois modelos. Na folha de validação a melhor mistura

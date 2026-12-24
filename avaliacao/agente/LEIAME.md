@@ -40,6 +40,9 @@ Para ler com cuidado:
   instrução, antes de ler que não podiam. Não abriram nenhum, e o gabarito estava fora da pasta. O
   Opus com a ferramenta também listou nomes de pastas. Mantive as três rodadas. O número de
   ferramentas que cada um usou foi conferido no registro.
+- A busca mudou depois desta rodada. Refiz as 139 consultas diferentes que os modelos fizeram: 135
+  voltam com o mesmo carimbo. Três viraram "na lista, escolha qual" e uma, que pedia para escolher,
+  agora diz "na lista". Nenhuma trocou um sim por um não. Os modelos não rodaram de novo.
 - Cada modelo sabe o que sabia quando foi treinado. A lista muda várias vezes por ano, e a página muda
   junto.
 

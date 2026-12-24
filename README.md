@@ -4,7 +4,8 @@
 
 Você escreve o que o médico pediu, do jeito que fala, e a guia volta carimbada: está na lista
 obrigatória dos planos de saúde, está com regra ou está fora. A mesma lista funciona dentro do Claude,
-com o número da regra e a página.
+com o número da regra e a página. Com ela, o modelo menor foi de 25 para 37 acertos em 40 perguntas, a
+nota do maior sem ela.
 
 **[cobre.techdoug.com](https://cobre.techdoug.com)** · [In English](#in-english)
 
@@ -57,6 +58,15 @@ zero por pergunta e dá para revisar num arquivo.
 **Carimbar só com certeza.** Dizer "está na lista" sem estar custa tempo e dinheiro de alguém. Se os
 primeiros resultados discordam, ele pergunta qual é.
 
+**Fora da lista não quer dizer não.** O Supremo e o STJ mandam o plano cobrir em alguns casos, com
+condições. A resposta mostra cada condição, com o link da decisão: o que está fora da lista (ADI 7265), a
+bomba de insulina (Tema 1.316), a plástica reparadora depois da bariátrica (Tema 1.069) e o home care. A
+mensagem para mandar ao plano leva os mesmos itens.
+
+**Sintoma não é pedido.** Quem escreve "dor no peito" não quer saber da troponina. Antes de qualquer
+resposta vem o SAMU (192), ou o CVV (188) quando é o caso. Pedido largo, como "ressonância", volta com a
+pergunta: de quê?
+
 **Embeddings ficaram de fora.** Testei dois modelos. Na folha de validação subiu de 80,3% para 84,6%, e
 na de desenvolvimento caiu de 97,5% para 88,3%. Trocava acerto certo por acerto duvidoso.
 
@@ -70,11 +80,15 @@ instrução escondida para o assistente. Se voltasse, a ferramenta viraria caron
 | Resposta certa em primeiro lugar, 119 perguntas lacradas | 81,5% (51,3% só com o nome oficial) |
 | Carimbo nessas perguntas | 83 certos, 1 errado, 26 "escolha qual", 9 "não achei" |
 | 132 frases reais, do que o Brasil digita em buscador | 81 certos, 7 errados, 37 "escolha qual", 7 "não achei" |
-| 300 perguntas ao mesmo tempo | 934 ms, todas certas |
+| 300 perguntas diferentes ao mesmo tempo | nenhuma resposta trocada, em cerca de 0,5 s |
 
-As folhas lacradas foram abertas uma vez, com a busca já congelada no GitHub. Os
-[detalhes e os erros](avaliacao/LEIAME.md) estão no repositório, e na página dá para clicar em cada
-pergunta.
+As folhas lacradas foram abertas uma vez, com a busca já congelada no GitHub, e a nota que vale é a
+daquele dia. Quem escreveu as 119 foi outro modelo, fazendo papel de paciente. Nas frases reais a
+resposta certa veio primeiro em 75,9%. Os [detalhes e os erros](avaliacao/LEIAME.md) estão no
+repositório, e na página dá para clicar em cada pergunta.
+
+A última linha é `node avaliacao/carga.ts`: o servidor e quem pergunta na mesma máquina, de 4 núcleos,
+comparando cada resposta com a da mesma pergunta feita sozinha. Mede troca e demora, não acerto.
 
 As mesmas 40 perguntas para três modelos, de memória e com a ferramenta:
 
@@ -93,12 +107,18 @@ O menor com a ferramenta empatou com o maior de memória. É uma rodada só, com
   media o quanto eu tinha decorado.
 - "Botox" trazia exame de laboratório da toxina. "Antibiótico na pleura" virou remédio de usar em casa.
   Os dois foram corrigidos.
+- "Bomba de insulina" saía como FORA POR LEI, e o STJ já tinha decidido o contrário. "Dor no peito"
+  saía carimbada como exame. As folhas não pegaram, porque nenhuma tinha pergunta assim. Agora 88
+  frases desse tipo são teste, em `testes/frases.test.ts`.
 - "Lipomastia" ainda sai como ginecomastia. A diferença é um exame, não uma palavra.
 
 ## Limites
 
 Não é parecer médico nem jurídico. A lista é o mínimo obrigatório: o contrato pode prometer mais, e
-quem decide o caso é o plano, a ANS (0800 701 9656) ou um juiz.
+quem decide o caso é o plano, a ANS (0800 701 9656) ou um juiz. As decisões dos tribunais foram
+conferidas em dezembro de 2026, e cada resposta leva o link da fonte. O carimbo é deste site, não da ANS.
+
+O aviso de urgência reconhece as frases mais comuns, não todas. Na dúvida, ligue 192.
 
 ## Rodar, testar e publicar
 
@@ -133,15 +153,20 @@ as fontes têm [licença própria](web/fontes/LICENCAS.txt).
 
 ## In English
 
+The whole site is in English at [cobre.techdoug.com/?lang=en](https://cobre.techdoug.com/?lang=en). The
+answers stay in Portuguese, the official text, with a note in English on what each stamp means.
+
 Brazil's health agency publishes the list of everything a health plan must pay for, in medical jargon.
 Type what your doctor ordered the way you would say it, and you get a rubber stamp: on the list, on the
-list with conditions, or not on it. It is also an MCP server, so Claude can search the list and quote
-the rule with its page.
+list with conditions, or not on it. Not on the list does not always mean no: the courts have set
+exceptions, and the answer shows each condition with a link to the ruling. It is also an MCP server, so
+Claude can search the list and quote the rule with its page.
 
 The hard parts: the official PDF strikes out revoked rules instead of deleting them, so plain text
 extraction reads dead rules as valid; and nobody types "cholecystectomy". The right answer came first in
 81.5% of 119 sealed questions, up from 51.3% using official names only. Without the tool, Haiku got 25
-of 40 coverage questions right. With it, 37, the same as Opus from memory.
+of 40 coverage questions right. With it, 37, the same as Opus from memory. That is a single run, and part
+of what the search got wrong on those topics had been fixed before it.
 
 One Node process, no build step, no database, no model at question time, nothing stored. Built with
 Claude Code.
