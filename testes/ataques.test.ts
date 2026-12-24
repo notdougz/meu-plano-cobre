@@ -125,6 +125,24 @@ test("a página não aceita ser colocada dentro de outra nem rodar código de fo
   assert.equal(r.headers.get("x-content-type-options"), "nosniff");
 });
 
+test("os buscadores podem mostrar as páginas, e só elas", async () => {
+  const robos = async (caminho: string, base = endereco) => (await fetch(base + caminho)).headers.get("x-robots-tag");
+  assert.equal(await robos("/"), null);
+  assert.equal(await robos("/por-dentro?lang=en"), null);
+  assert.equal(await robos("/api/sobre"), "noindex");
+  assert.match((await robos("/", await ligarParaTeste({ indexar: false }))) ?? "", /noindex/);
+
+  const mapa = await fetch(`${endereco}/sitemap.xml`);
+  assert.match(mapa.headers.get("content-type") ?? "", /xml/);
+  const paginas = [...(await mapa.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, p]) => new URL(p!));
+  assert.equal(paginas.length, 4);
+  for (const p of paginas) {
+    const html = await (await fetch(endereco + p.pathname + p.search)).text();
+    assert.ok(html.includes(`<link rel="canonical" href="${p.href}">`), p.href);
+  }
+  assert.match(await (await fetch(`${endereco}/robots.txt`)).text(), /Sitemap: https:\/\/cobre\.techdoug\.com\/sitemap\.xml/);
+});
+
 test("o contador nunca guarda a pergunta", async () => {
   await perguntar(JSON.stringify({ pergunta: "segredo da joana cpf 111" }));
   const uso = await (await fetch(`${endereco}/api/uso`)).text();
