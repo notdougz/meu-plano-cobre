@@ -162,12 +162,12 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; fo
 
 /* ---------- carimbo ---------- */
 .area-do-carimbo { min-height: 148px; z-index: 2; }
-.batida { position: absolute; left: 50%; top: 56%; width: min(112%, 316px); translate: -50% -50%; mix-blend-mode: multiply; pointer-events: none; }
+.batida { position: absolute; left: 50%; top: 51%; width: min(112%, 316px); translate: -50% -50%; mix-blend-mode: multiply; pointer-events: none; }
 .resposta[data-tipo="escolha"] .batida { width: min(98%, 268px); }
 .batida svg { display: block; width: 100%; height: auto; overflow: visible; }
 .batida text, .mao text { font-family: var(--impressa); font-stretch: 62.5%; }
 /* a base do carimbo de madeira cobre a marca; o resto dele sobe para fora do campo */
-.mao { position: absolute; left: 50%; top: 56%; width: min(116%, 328px); translate: -50% -50%; pointer-events: none; z-index: 3; }
+.mao { position: absolute; left: 50%; top: 51%; width: min(116%, 328px); translate: -50% -50%; pointer-events: none; z-index: 3; }
 .mao svg { display: block; position: absolute; left: 0; width: 100%; bottom: 0; translate: 0 26%; transform-origin: 50% 96%; overflow: visible; }
 .sombra-do-carimbo { position: absolute; left: 4%; right: 4%; top: -14px; height: 74px; border-radius: 12px; background: #15182999; filter: blur(9px); }
 .folha-que-sai { position: absolute; margin: 0; background: var(--papel); box-shadow: 0 18px 40px -12px #15182988; z-index: 4; transform-origin: 100% 100%; pointer-events: none; }
