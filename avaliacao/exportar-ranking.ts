@@ -1,10 +1,10 @@
 /** Grava os 50 primeiros da busca para cada pergunta, para testar misturas fora daqui (embeddings.py). */
 import { writeFileSync } from "node:fs";
 import { Busca } from "../src/busca.ts";
-import { frequencia, rol } from "../src/dados.ts";
+import { fala, frequencia, rol } from "../src/dados.ts";
 import { lerPerguntas } from "./avaliar-busca.ts";
 
-const busca = new Busca(rol, frequencia.codigos);
+const busca = new Busca(rol, frequencia.codigos, fala);
 const termos = new Map<string, string[]>();
 for (const t of rol.tuss) for (const id of t.ids) termos.set(id, [...(termos.get(id) ?? []), t.termo]);
 
