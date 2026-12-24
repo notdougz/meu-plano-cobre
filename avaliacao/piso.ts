@@ -19,12 +19,12 @@ import { julgar } from "./avaliar-carimbo.ts";
 const FOLGA = 2;
 
 const MEDIDO: Record<string, { primeiro: number; certo: number; errado: number }> = {
-  "perguntas-dev": { primeiro: 116, certo: 109, errado: 0 },
-  "perguntas-validacao": { primeiro: 105, certo: 96, errado: 0 },
+  "perguntas-dev": { primeiro: 116, certo: 116, errado: 0 },
+  "perguntas-validacao": { primeiro: 105, certo: 98, errado: 0 },
   "perguntas-prova-1": { primeiro: 93, certo: 90, errado: 0 },
-  "perguntas-prova-2": { primeiro: 97, certo: 83, errado: 0 },
-  "reais-abertas": { primeiro: 129, certo: 142, errado: 2 },
-  "reais-fechadas": { primeiro: 89, certo: 88, errado: 4 },
+  "perguntas-prova-2": { primeiro: 97, certo: 85, errado: 0 },
+  "reais-abertas": { primeiro: 130, certo: 145, errado: 2 },
+  "reais-fechadas": { primeiro: 89, certo: 87, errado: 4 },
 };
 
 const busca = new Busca(rol, frequencia.codigos, fala);

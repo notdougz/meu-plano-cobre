@@ -32,6 +32,8 @@ export function julgar(cobertura: Cobertura, perguntas: Pergunta[], cortes: Part
     const r = cobertura.perguntar(p.pergunta, { hoje: HOJE, cortes });
     const verdade = new Set<Situacao>(p.aceita.flatMap((id) => cobertura.ver(id, { hoje: HOJE })?.situacao ?? []));
     if (p.tipo === "lei") verdade.add("fora");
+    // o plano é obrigado mesmo fora da lista: carimbar "fora" aqui faria a pessoa desistir de um direito
+    if (p.decisao) verdade.clear(), verdade.add("na-lista");
     const doisLados = p.tipo === "ambigua";
     const semResposta = !p.aceita.length && p.tipo !== "lei";
 
@@ -40,7 +42,7 @@ export function julgar(cobertura: Cobertura, perguntas: Pergunta[], cortes: Part
     if (disseQueNaoTem) semResposta ? conta.certo++ : conta.naoAchei++;
     else if (r.certeza === "escolha") doisLados ? conta.certo++ : conta.escolha++;
     else {
-      const situacao: Situacao = r.certeza === "norma" ? (r.norma!.tipo === "exclusao" ? "fora" : "na-lista") : r.itens[0]!.situacao;
+      const situacao: Situacao = r.certeza === "norma" ? (r.norma!.tipo === "exclusao" || r.norma!.tipo === "depende" ? "fora" : "na-lista") : r.itens[0]!.situacao;
       if (!semResposta && !doisLados && verdade.has(situacao)) conta.certo++;
       else {
         semResposta ? conta.inventou++ : conta.errado++;

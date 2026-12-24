@@ -161,7 +161,7 @@
  {"pergunta": "santa joana", "tipo": "nada", "aceita": []},
  {"pergunta": "sexagem", "tipo": "fora", "aceita": ["40312330"]},
  {"pergunta": "silicone", "tipo": "ambigua", "aceita": ["reconstrucao-da-mama-com-protese-e-ou-expansor-em-casos-de-lesoes-traumaticas-e", "substituicao-de-protese-em-caso-de-lesoes-traumaticas-e-tumores", "30602360"], "nota": "reconstrução na lista; pós-bariátrica fora; estética é lei, inciso II"},
- {"pergunta": "silicone pos bariatrica", "tipo": "fora", "aceita": ["30602360"]},
+ {"pergunta": "silicone pos bariatrica", "tipo": "fora", "aceita": ["30602360"], "decisao": "STJ, Tema 1.069: plástica reparadora depois da bariátrica é de cobertura obrigatória. Gabarito corrigido em 24/12/2026."},
  {"pergunta": "soroterapia", "tipo": "nada", "aceita": [], "nota": "soro de vitaminas não consta; só há terapia injetável ambulatorial com regra"},
  {"pergunta": "sousmile", "tipo": "fora", "aceita": ["87000229", "87000210", "87000202"]},
  {"pergunta": "stent", "tipo": "lista", "aceita": ["implante-de-stent-coronario-com-ou-sem-angioplastia-por-balao-concomitante", "angioplastia-transluminal-percutanea-de-multiplos-vasos-ou-de-bifurcacao-com-imp", "recanalizacao-arterial-no-iam-angioplastia-primaria-com-implante-de-stent-com-ou", "colocacao-de-stent-vascular-arterial-ou-venoso", "colocacao-percutanea-de-stent-vascular", "colocacao-de-stent-na-aorta-com-ou-sem-cec", "colocacao-de-stent-renal", "colocacao-de-stent-biliar", "colocacao-de-stent-esofagiano-intestinal-ou-retal", "colocacao-de-stent-em-traqueia-ou-bronquio"]},

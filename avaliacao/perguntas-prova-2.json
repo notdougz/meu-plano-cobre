@@ -35,7 +35,7 @@
  {"pergunta": "teste ppd de tuberculose cobre?", "tipo": "lista", "aceita": ["ppd-tuberculina-ider"]},
  {"pergunta": "analise de multimeros von willebrand tem cobertura", "tipo": "lista", "aceita": ["analise-de-multimeros-para-pacientes-com-doenca-de-von-willebrand"]},
  {"pergunta": "cirurgia pra costurar o figado com lesão nos vasos e vias biliares, cobre?", "tipo": "lista", "aceita": ["hepatorrafia-complexa-c-lesao-de-estruturas-vasculares-biliares"]},
- {"pergunta": "fiz bariátrica, sou homem, o plano cobre cirurgia pra tirar a pele do peito?", "tipo": "fora", "aceita": ["30602378"]},
+ {"pergunta": "fiz bariátrica, sou homem, o plano cobre cirurgia pra tirar a pele do peito?", "tipo": "fora", "aceita": ["30602378"], "decisao": "STJ, Tema 1.069: plástica reparadora depois da bariátrica é de cobertura obrigatória. Gabarito corrigido em 24/12/2026."},
  {"pergunta": "exame de ureia cobre?", "tipo": "lista", "aceita": ["ureia"]},
  {"pergunta": "exame de oscilometria do pulmão cobre", "tipo": "lista", "aceita": ["oscilometria"]},
  {"pergunta": "raio x do tornozleo cobre", "tipo": "lista", "aceita": ["radiografia-de-articulacao-tibiotarsica-tornozelo"]},

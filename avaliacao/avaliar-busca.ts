@@ -7,6 +7,8 @@ export interface Pergunta {
   pergunta: string;
   tipo: string;
   aceita: string[];
+  /** fora da lista, mas uma decisão da Justiça obriga: a resposta certa é a da decisão */
+  decisao?: string;
 }
 
 export interface Nota {
