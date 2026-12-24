@@ -246,12 +246,18 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: .95; font-weight: 800; fo
 .numerao small { font-size: 18px; line-height: 1.25; font-weight: 600; font-stretch: 88%; letter-spacing: 0; }
 
 .placar .nota-certo, .placar .nota-nao-achei, .placar .nota-errado { color: #fff; font: 700 13px/22px var(--impressa); text-align: center; overflow: hidden; }
-.placar .nota-certo { background: var(--verde); } .placar .nota-nao-achei { background: #8b8f9a; } .placar .nota-errado { background: var(--vermelho); }
+.placar .nota-certo { background: var(--verde); } .placar .nota-nao-achei { background: #666a77; } .placar .nota-errado { background: var(--vermelho); }
 .duas-respostas { background: var(--papel); padding: 12px 16px; margin-top: 12px; box-shadow: 0 2px 8px -3px #0006; }
-.falas { display: grid; gap: 12px; }
+.duas-respostas p { white-space: pre-line; overflow-wrap: anywhere; }
+@media (min-width: 800px) {
+  .duas-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; }
+  .duas-respostas > :first-child, .duas-respostas > :last-child { grid-column: 1 / -1; }
+}
+.falas { display: grid; gap: 12px; max-width: 900px; }
 .falas > * { max-width: min(76ch, 92%); padding: 11px 15px; line-height: 1.5; }
 .fala-pessoa { justify-self: end; font: 400 18px/1.7 var(--mao); color: var(--caneta); }
 .fala-claude { background: var(--papel); box-shadow: 0 2px 8px -3px #0006; }
+.fala-claude p { white-space: pre-line; overflow-wrap: anywhere; }
 .fala-ferramenta { font: 400 14px/1.45 var(--maquina); padding: 0 0 0 14px !important; }
 .fala-ferramenta summary { cursor: pointer; }
 .fala-ferramenta .mini { margin-left: 10px; display: inline-block; }
@@ -329,6 +335,7 @@ abbr { text-decoration: underline dotted; cursor: help; }
   .campos .fala { font-size: 17px; }
   .escada li { grid-template-columns: minmax(0, 1fr) 58px; gap: 3px 12px; }
   .escada .barra { grid-row: 2; grid-column: 1 / -1; height: 16px; }
+  .placar .barra { height: 24px; }
   .parede { gap: 4px; }
   .selo { width: 26px; height: 24px; }
   .numerao { font-size: 64px; }

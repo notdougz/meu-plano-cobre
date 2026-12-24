@@ -1,5 +1,6 @@
 /** Os números da parte de baixo: a escada da busca, a parede das perguntas e o que ainda for gravado. */
 import type { RespostaPublica } from "../src/resposta.ts";
+import { tintaDe } from "./carimbo.ts";
 import { $, el } from "./guia.ts";
 
 type Nota = "certo" | "escolha" | "nao-achei" | "errado";
@@ -21,6 +22,7 @@ export interface Gravacao {
   /** uma conversa de verdade, na ordem em que aconteceu */
   conversa: null | { dia: string; modelo: string; falas: Fala[] };
 }
+/** certo + errado + naoSabe = total de perguntas; regraErrada conta à parte, dentro delas */
 export interface Placar {
   certo: number;
   errado: number;
@@ -188,7 +190,7 @@ function conversa(c: NonNullable<Gravacao["conversa"]>): void {
       const paragrafos = f.texto.split(/\n{2,}/).map((t) => el("p", "", ...t.split(/(\*\*[^*]+\*\*)/).map((x) => (x.startsWith("**") ? el("b", "", x.slice(2, -2)) : x))));
       return el("div", `fala-${f.quem}`, ...paragrafos);
     }
-    const d = el("details", "fala-ferramenta", el("summary", "", `consultou ${f.nome}`, ...(f.resposta ? [el("span", "mini", f.resposta.carimbo)] : [])), el("code", "", JSON.stringify(f.pedido)));
+    const d = el("details", "fala-ferramenta", el("summary", "", `usou ${f.nome}`, ...(f.resposta ? [el("span", `mini tinta-${tintaDe(f.resposta.carimbo)}`, f.resposta.carimbo)] : [])), el("code", "", JSON.stringify(f.pedido)));
     if (f.resposta) d.append(el("p", "", f.resposta.resumo));
     return d;
   });
