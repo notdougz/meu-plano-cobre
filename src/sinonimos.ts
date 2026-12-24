@@ -131,7 +131,7 @@ export const SINONIMOS: [string, string][] = [
   ["medico em casa|consulta em casa|consulta domiciliar", "consulta domicilio"],
   ["acupuntura", "sessao acupuntura"],
   ["camara hiperbarica|oxigenio na camara", "oxigenoterapia hiperbarica"],
-  ["botox|toxina botulinica|botox para enxaqueca|botox para espasmo", "toxina botulinica"],
+  ["botox", "injecao toxina botulinica|bloqueio toxina botulinica"],
   ["exame do sono|exame de sono|apneia", "polissonografia"],
   ["eletro da cabeca|eletroencefalograma|eeg|exame de epilepsia", "eletroencefalograma rotina vigilia"],
   ["exame dos nervos|exame do choquinho|choquinho|eletroneuromiografia", "eletroneuromiografia"],
