@@ -74,7 +74,7 @@ function doItem(item: ItemPublico): HTMLElement[] {
       linha(t("Código para o plano", "Code for the plan"), ...codigos(item)),
       ...(planos.length && !fora ? [linha(t("Vale para plano com", "Applies to plans with"), emLista(planos))] : []),
       ...condicao,
-      ...(prazo && !fora && !item.valeDesde ? [linha(t("Prazo para marcar", "Longest wait for a date"), t(`Até ${prazo.dias} dias úteis: ${prazo.porque}.`, `${prazo.dias} business days${PORQUE[prazo.porque] ? `: ${PORQUE[prazo.porque]}` : ""}.`))] : []),
+      ...(prazo && !fora && !item.valeDesde ? [linha(t("Prazo para fazer", "Deadline to get it done"), t(`Até ${prazo.dias} dias úteis depois do pedido: ${prazo.porque}.`, `${prazo.dias} business days from the request${PORQUE[prazo.porque] ? `: ${PORQUE[prazo.porque]}` : ""}.`))] : []),
       ...(carencia && !fora
         ? [linha(t("Plano novo", "New plan"), t(`Quem acabou de contratar pode ter que esperar até ${carencia.dias} dias. Em urgência, até 24 horas.`, `New members may have to wait up to ${carencia.dias} days. In an emergency, up to 24 hours.`))]
         : []),

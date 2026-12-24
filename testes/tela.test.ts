@@ -47,7 +47,7 @@ for (const viewport of [CELULAR, { width: 1366, height: 768 }]) {
     await p.waitForTimeout(500);
     assert.equal(await p.locator("#pergunta").inputValue(), "ressonância do joelho");
     assert.equal(await carimbo(p).getAttribute("aria-label"), "Carimbo: na lista");
-    assert.match((await p.locator(".dito").innerText()).replace(/\s+/g, " "), /^Sim\. O plano tem que pagar, com pedido médico\. Prazo para marcar: até 21 dias úteis\. Copiar mensagem para o plano Ver a regra completa$/);
+    assert.match((await p.locator(".dito").innerText()).replace(/\s+/g, " "), /^Sim\. O plano tem que pagar, com pedido médico\. Prazo para fazer: até 21 dias úteis\. Copiar mensagem para o plano Ver a regra completa$/);
     assert.ok((await palavras(p)) <= 40, `${await palavras(p)} palavras`);
     const { baixo, largo } = await p.evaluate(() => ({ baixo: document.querySelector(".acoes")!.getBoundingClientRect().bottom, largo: document.documentElement.scrollWidth }));
     assert.ok(baixo <= viewport.height && largo <= viewport.width, `${baixo} ${largo}`);

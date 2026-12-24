@@ -54,7 +54,7 @@ export interface Resposta {
   /** quando o próprio nome oficial exclui o que a pessoa pediu: "(exceto para reversão de vasectomia)" */
   excecao?: string;
   normas: string[];
-  /** em quantos dias úteis o plano tem que marcar */
+  /** em quantos dias úteis o atendimento tem que acontecer, contados do pedido */
   prazo?: Prazo;
   /** o máximo de espera, em dias corridos, para quem acabou de contratar */
   carencia?: Prazo;
@@ -68,7 +68,8 @@ const lugar = (p: Procedimento): boolean => /cirúrgicos/i.test(p.capitulo) && !
 
 const LABORATORIO = /laboratorial|bioquimica|bioquímica|hematologia|imunologia|microbiologia|urinálise|coprologia|toxicologia|endocrinologia/i;
 
-/** Prazos máximos de atendimento da ANS, em dias úteis (página oficial atualizada em 09/12/2026). */
+/** Prazos máximos de atendimento da ANS, em dias úteis (página oficial atualizada em 09/12/2026). Vão do pedido até o
+ * atendimento acontecer, e não até a data ser marcada: RN 566/2022, art. 3º, § 1º. */
 function prazo(p: Procedimento): Prazo | undefined {
   if (/^consulta medica$/i.test(p.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))) {
     return { dias: 14, porque: "consulta com especialista; 7 dias para clínica médica, pediatria, ginecologia, obstetrícia e cirurgia geral" };

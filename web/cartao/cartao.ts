@@ -209,7 +209,7 @@ function camposDoItem(r: RespostaPublica, item: ItemPublico): HTMLElement[] {
     campos.push(
       campo("terco", "6", "Regra", el("p", "datilo", item.regra ? `nº ${item.regra.numero}, página ${item.regra.pagina}` : "sem regra extra")),
       campo("terco", "7", "Obrigatório em plano com", el("p", "datilo", juntar(planos))),
-      campo("metade", "8", "Prazo para marcarem", el("p", "datilo", item.prazo ? `até ${item.prazo.dias} dias úteis` : "a lista não diz")),
+      campo("metade", "8", "Prazo para fazer", el("p", "datilo", item.prazo ? `até ${item.prazo.dias} dias úteis` : "a lista não diz")),
       campo("metade", "9", "Carência, no máximo", el("p", "datilo", item.carencia ? `${item.carencia.dias} dias` : "a lista não diz")),
     );
   }

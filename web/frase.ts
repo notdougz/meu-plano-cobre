@@ -14,7 +14,7 @@ export interface Frase {
   forte: string;
   /** o resto da frase */
   resto: string;
-  /** em quantos dias o plano tem que marcar */
+  /** em quantos dias o atendimento tem que acontecer */
   prazo: string;
 }
 
@@ -103,6 +103,6 @@ export function fraseCurta(r: RespostaPublica, ingles = emIngles): Frase {
   return {
     forte: forte[n],
     resto: resto[n],
-    prazo: temPrazo ? (ingles ? `Longest wait for a date: ${item.prazo!.dias} business days.` : `Prazo para marcar: até ${item.prazo!.dias} dias úteis.`) : "",
+    prazo: temPrazo ? (ingles ? `Deadline to get it done: ${item.prazo!.dias} business days.` : `Prazo para fazer: até ${item.prazo!.dias} dias úteis.`) : "",
   };
 }
