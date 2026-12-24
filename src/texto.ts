@@ -11,7 +11,8 @@ const CONVERSA = new Set(
     "qual quais quando onde porque mais muito tambem ja so algum alguma fazer faz feito preciso precisa precisar queria quero gostaria pode posso " +
     "poder saber sera seria medico medica doutor doutora pediu pede passou mandou plano convenio cobre cobrir cobertura coberto cobertos direito " +
     "autoriza autorizar autorizacao negou negaram liberar libera obrigado obrigada paga pagar saude ans rol lista tipo coisa negocio la aqui ver " +
-    "colocar botar junto outro outra outros outras dar usar filho filha mae pai marido esposa urgente ontem hoje amanha semana toda todo ano mes vez vezes"
+    "colocar botar junto outro outra outros outras dar usar filho filha mae pai marido esposa urgente ontem hoje amanha semana toda todo todas todos tudo ano mes vez vezes " +
+    "dentro volta antes depois durante ainda ate mesmo valor preco custa quanto quantos serve funciona bom boa melhor"
   ).split(" "),
 );
 
@@ -48,6 +49,8 @@ const PLURAIS: [RegExp, string][] = [
  * procedimento, "gastrectomia" e "gastroscopia" não podem virar a mesma coisa.
  */
 export function radical(palavra: string): string {
+  // em "anti-HBs" e "anti-HBe" a última letra é o exame
+  if (/^antihb[a-z]?$/.test(palavra)) return palavra;
   let p = palavra;
   if (p.length > 4) {
     for (const [fim, troca] of PLURAIS) {
@@ -58,7 +61,7 @@ export function radical(palavra: string): string {
     }
   }
   if (p.length > 4) p = p.replace(/[aeo]$/, "");
-  return p.replace(/ss/g, "s").replace(/ç/g, "c");
+  return p.replace(/ss/g, "s").replace(/rr/g, "r");
 }
 
 /** Letra solta conta, menos as vogais de ligação: em "vitamina D" a letra é o que importa. */

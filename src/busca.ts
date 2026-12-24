@@ -1,12 +1,17 @@
 /**
  * Busca lexical feita para nome de procedimento.
  *
- * BM25 com campos (nome oficial, termos da TUSS, tradução do mediquês), mais três coisas
- * que o BM25 sozinho não tem: ideias em vez de palavras (sinônimo conta uma vez só),
- * cobertura (quanto da pergunta apareceu no resultado) e o quanto o Brasil pede aquilo.
+ * BM25 com campos (nome oficial, termos da TUSS, tradução do mediquês, jeito de falar), mais
+ * quatro coisas que o BM25 sozinho não tem:
  *
- * A cobertura é o que segura o carimbo. Se metade da pergunta não apareceu em lugar
- * nenhum, a resposta certa é "não achei", e não o vizinho mais parecido.
+ * - ideias em vez de palavras: apelido e nome oficial contam uma vez só;
+ * - cobertura: quanto da pergunta apareceu no resultado;
+ * - encaixe: quanto do resultado estava na pergunta. "Implante de silicone" cabe inteiro em
+ *   "implante de silicone intravítreo", mas a pessoa não falou em olho;
+ * - uso: o quanto o Brasil pede aquilo.
+ *
+ * Cobertura e encaixe seguram o carimbo. Se metade da pergunta não apareceu em lugar nenhum,
+ * a resposta certa é "não achei", e não o vizinho mais parecido.
  */
 import { traduzirLugar, traduzirParaBusca } from "./mediques.ts";
 import { SINONIMOS } from "./sinonimos.ts";
@@ -21,6 +26,8 @@ export interface Achado {
   pontos: number;
   /** 0 a 1: quanto da pergunta este resultado responde. */
   cobertura: number;
+  /** 0 a 1: quanto do nome (ou do apelido mais parecido) estava na pergunta. */
+  encaixe: number;
 }
 
 interface Documento {
@@ -31,6 +38,8 @@ interface Documento {
   /** log do número de atendimentos reais, de 0 a 1 */
   uso: number;
   tamanhos: number[];
+  /** cada nome que este procedimento atende, já em termos */
+  faces: string[][];
 }
 
 export interface Ajustes {
@@ -40,26 +49,36 @@ export interface Ajustes {
   forcaDaCobertura: number;
   forcaDoUso: number;
   penaDoFora: number;
+  forcaDoEncaixe: number;
   usarMediques: boolean;
   usarSinonimos: boolean;
   usarErros: boolean;
+  usarFala: boolean;
 }
 
 export const AJUSTES: Ajustes = {
-  // nome oficial, termos da TUSS, tradução do mediquês, subgrupo, começo do nome, tradução do começo
-  pesos: [2.6, 1.2, 0.9, 0.3, 2, 1.4],
-  achatamento: [0.5, 0.7, 0.5, 0.2, 0.3, 0.3],
+  // nome oficial, termos da TUSS, tradução do mediquês, subgrupo, começo do nome, tradução do começo, fala
+  pesos: [2.6, 1.2, 0.9, 0.3, 2, 1.4, 2],
+  achatamento: [0.5, 0.7, 0.5, 0.2, 0.3, 0.3, 0.5],
   k1: 1.3,
   forcaDaCobertura: 1.8,
   forcaDoUso: 0.3,
   penaDoFora: 0.85,
+  forcaDoEncaixe: 1,
   usarMediques: true,
   usarSinonimos: true,
   usarErros: true,
+  usarFala: true,
 };
 
 /** Em nome de procedimento, o que ele é vem antes do parêntese, do traço e do "com". */
-const comeco = (nome: string) => nome.split(/[(\[,;:]|\s[-–]\s|\s(?:com|para|por|inclui|incluindo|em|e\/ou)\s/)[0]!;
+const comeco = (nome: string): string => nome.split(/[(\[,;:]|\s[-–]\s|\s(?:com|para|por|inclui|incluindo|em|e\/ou)\s/)[0]!;
+
+/** "(BERA)" no fim do nome oficial é como todo mundo chama o exame. */
+const siglas = (nome: string): string[] => [...nome.matchAll(/\(([A-Z][A-Z0-9-]{1,11})\)/g)].map((m) => m[1]!);
+
+const FINALISTAS = 60;
+const PALAVRA_VAGA = 12;
 
 type Alternativa = string[];
 interface Ideia {
@@ -102,8 +121,9 @@ export class Busca {
   readonly #codigos = new Map<string, { id: string; tipo: Achado["tipo"] }[]>();
   readonly #a: Ajustes;
 
-  constructor(rol: Rol, frequencia: Record<string, number>, ajustes: Partial<Ajustes> = {}) {
+  constructor(rol: Rol, frequencia: Record<string, number>, fala: Record<string, string[]>, ajustes: Partial<Ajustes> = {}) {
     this.#a = { ...AJUSTES, ...ajustes };
+    const falas = (id: string) => (this.#a.usarFala ? (fala[id] ?? []) : []);
     const termosPorId = new Map<string, string[]>();
     const usoPorId = new Map<string, number>();
     for (const t of rol.tuss) {
@@ -117,23 +137,27 @@ export class Busca {
     }
     const teto = Math.log1p(2_000_000);
     for (const p of rol.procedimentos) {
+      const tuss = termosPorId.get(p.id) ?? [];
       this.#indexar(
-        { tipo: "procedimento", id: p.id, nome: p.nome, segmentos: p.segmentos, uso: Math.log1p(usoPorId.get(p.id) ?? 0) / teto, tamanhos: [] },
+        { tipo: "procedimento", id: p.id, nome: p.nome, segmentos: p.segmentos, uso: Math.log1p(usoPorId.get(p.id) ?? 0) / teto, tamanhos: [], faces: [] },
         [
           p.nome,
-          (termosPorId.get(p.id) ?? []).join(" "),
+          tuss.join(" "),
           this.#popular(p.nome),
           `${p.subgrupo} ${this.#a.usarMediques ? traduzirLugar(p.subgrupo) : ""}`,
           comeco(p.nome),
           this.#popular(comeco(p.nome)),
+          falas(p.id).join(" "),
         ],
+        [p.nome, comeco(p.nome), ...siglas(p.nome), ...tuss.flatMap((t) => [comeco(t), ...siglas(t)]), ...falas(p.id)],
       );
     }
     for (const t of rol.tuss) {
       if (t.coberto) continue;
       this.#indexar(
-        { tipo: "codigo-fora", id: t.codigo, nome: t.termo, segmentos: [], uso: Math.log1p(frequencia[t.codigo] ?? 0) / teto, tamanhos: [] },
-        [t.termo, "", this.#popular(t.termo), "", comeco(t.termo), this.#popular(comeco(t.termo))],
+        { tipo: "codigo-fora", id: t.codigo, nome: t.termo, segmentos: [], uso: Math.log1p(frequencia[t.codigo] ?? 0) / teto, tamanhos: [], faces: [] },
+        [t.termo, "", this.#popular(t.termo), "", comeco(t.termo), this.#popular(comeco(t.termo)), falas(t.codigo).join(" ")],
+        [t.termo, comeco(t.termo), ...siglas(t.termo), ...falas(t.codigo)],
       );
     }
     for (let c = 0; c < this.#a.pesos.length; c++) this.#medias.push(this.#docs.reduce((s, d) => s + d.tamanhos[c]!, 0) / this.#docs.length || 1);
@@ -149,8 +173,9 @@ export class Busca {
     return this.#a.usarMediques ? traduzirParaBusca(nome).join(" ") : "";
   }
 
-  #indexar(doc: Documento, campos: string[]): void {
+  #indexar(doc: Documento, campos: string[], faces: string[]): void {
     const n = this.#docs.push(doc) - 1;
+    doc.faces = [...new Set(faces)].map((f) => [...new Set(termos(f))]).filter((f) => f.length);
     const vistos = new Set<string>();
     campos.forEach((texto, campo) => {
       const conta = new Map<string, number>();
@@ -244,7 +269,7 @@ export class Busca {
     if (codigo) {
       return (this.#codigos.get(codigo) ?? []).slice(0, limite).flatMap(({ id }) => {
         const d = this.#docs.find((x) => x.id === id);
-        return d ? [{ tipo: d.tipo, id, nome: d.nome, pontos: 100, cobertura: 1 }] : [];
+        return d ? [{ tipo: d.tipo, id, nome: d.nome, pontos: 100, cobertura: 1, encaixe: 1 }] : [];
       });
     }
 
@@ -281,7 +306,7 @@ export class Busca {
       }
     });
 
-    const saida: Achado[] = [];
+    const saida: (Achado & { doc: Documento })[] = [];
     for (const [d, base] of pontos) {
       const doc = this.#docs[d]!;
       if (opcoes.soCobertos && doc.tipo !== "procedimento") continue;
@@ -291,8 +316,39 @@ export class Busca {
         cobertura ** this.#a.forcaDaCobertura *
         (1 + this.#a.forcaDoUso * doc.uso) *
         (doc.tipo === "codigo-fora" ? this.#a.penaDoFora : 1);
-      saida.push({ tipo: doc.tipo, id: doc.id, nome: doc.nome, pontos: nota, cobertura });
+      saida.push({ tipo: doc.tipo, id: doc.id, nome: doc.nome, pontos: nota, cobertura, encaixe: 0, doc });
     }
-    return saida.sort((a, b) => b.pontos - a.pontos).slice(0, limite);
+    saida.sort((a, b) => b.pontos - a.pontos);
+
+    // o encaixe é mais caro, então só quem já chegou perto do topo passa por ele
+    const daPergunta = new Set(ideias.flatMap((x) => x.alternativas.flat()));
+    const finalistas = saida.slice(0, FINALISTAS);
+    for (const a of finalistas) {
+      a.encaixe = this.#encaixar(a.doc.faces, daPergunta);
+      a.pontos *= 1 + this.#a.forcaDoEncaixe * a.encaixe;
+    }
+    return finalistas
+      .sort((a, b) => b.pontos - a.pontos)
+      .slice(0, limite)
+      .map(({ doc: _, ...achado }) => achado);
+  }
+
+  /** De todos os nomes que o procedimento atende, o que a pergunta mais preenche. */
+  #encaixar(faces: string[][], daPergunta: Set<string>): number {
+    let melhor = 0;
+    for (const face of faces) {
+      // "Implante (de quê?)": palavra solta que está em dezenas de nomes não identifica nenhum
+      const vaga = face.length === 1 && (this.#quantos.get(face[0]!) ?? 0) > PALAVRA_VAGA;
+      let dentro = 0;
+      let total = 0;
+      for (const t of face) {
+        const peso = this.#raridade(t) * (FRACAS.get(t) ?? 1);
+        total += peso;
+        if (daPergunta.has(t)) dentro += peso;
+      }
+      const nota = total ? (dentro / total) * (vaga ? 0.5 : 1) : 0;
+      if (nota > melhor) melhor = nota;
+    }
+    return melhor;
   }
 }
