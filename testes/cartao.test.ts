@@ -64,6 +64,15 @@ test("o plano da pessoa aparece no carimbo", { skip: semNavegador }, async () =>
   await c.pagina.close();
 });
 
+test("o que está fora não aparece como nome da lista", { skip: semNavegador }, async () => {
+  const c = await abrirCom("clareamento dental");
+  assert.equal(await c.quadro.locator("svg[role=img]").getAttribute("aria-label"), "Carimbo: fora da lista");
+  const texto = await c.quadro.locator("#recorte").innerText();
+  assert.match(texto, /Nome oficial do que você perguntou/);
+  assert.doesNotMatch(texto, /Na lista da ANS, isso se chama/);
+  await c.pagina.close();
+});
+
 test("ler a regra pede ao hospedeiro para abrir a página certa do anexo", { skip: semNavegador }, async () => {
   const c = await abrirCom("cirurgia bariátrica");
   await c.quadro.getByRole("button", { name: "Ler a regra 27" }).click();

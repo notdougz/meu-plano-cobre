@@ -124,30 +124,34 @@ function carimbar(carimbo: string): HTMLElement {
   const hoje = new Date();
   const semente = 1 + Math.floor(Math.random() * 900);
   const maiuscula = (base.letras.altura / 1000) * corpo;
-  const filtro = svg(
-    "filter",
-    { id: "tinta", x: "-6%", y: "-14%", width: "112%", height: "128%", "color-interpolation-filters": "sRGB" },
+  const filtro = (id: string, ...depois: SVGElement[]) =>
+    svg(
+      "filter",
+      { id, x: "-6%", y: "-14%", width: "112%", height: "128%", "color-interpolation-filters": "sRGB" },
+      svg("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: 2, seed: semente + 7, result: "grao" }),
+      svg("feDisplacementMap", { in: "SourceGraphic", in2: "grao", scale: 2.6, xChannelSelector: "R", yChannelSelector: "G", result: "roida" }),
+      svg("feColorMatrix", { in: "grao", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 4.2 0 0 -.8", result: "poros" }),
+      svg("feComposite", { in: "roida", in2: "poros", operator: "in", result: "porosa" }),
+      ...depois,
+    );
+  const falha = [
     svg("feTurbulence", { type: "fractalNoise", baseFrequency: "0.035 0.05", numOctaves: 2, seed: semente, result: "mancha" }),
-    svg("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: 2, seed: semente + 7, result: "grao" }),
-    svg("feDisplacementMap", { in: "SourceGraphic", in2: "grao", scale: 2.6, xChannelSelector: "R", yChannelSelector: "G", result: "roida" }),
     svg("feColorMatrix", { in: "mancha", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.6 0 0 0 -.85", result: "pressao" }),
-    svg("feColorMatrix", { in: "grao", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 4.2 0 0 -.8", result: "poros" }),
-    svg("feComposite", { in: "roida", in2: "pressao", operator: "in", result: "a" }),
-    svg("feComposite", { in: "a", in2: "poros", operator: "in" }),
-  );
+    svg("feComposite", { in: "porosa", in2: "pressao", operator: "in" }),
+  ];
   const desenho = svg(
     "svg",
     { viewBox: "0 0 320 132", role: "img", "aria-label": `Carimbo: ${carimbo.toLowerCase()}` },
-    svg("defs", {}, filtro, svg("mask", { id: "vazado" }, svg("rect", { x: -20, y: -20, width: 360, height: 180, fill: "#fff" }), ...(pequena ? [escrever(pequena, 160, 95.5, 22, "#000", 90)] : []))),
+    svg("defs", {}, filtro("tinta", ...falha), filtro("faixa"), svg("mask", { id: "vazado" }, svg("rect", { x: -20, y: -20, width: 360, height: 180, fill: "#fff" }), ...(pequena ? [escrever(pequena, 160, 95.5, 22, "#000", 90)] : []))),
     svg(
       "g",
       { filter: "url(#tinta)" },
       svg("rect", { x: 5, y: 5, width: 310, height: 122, rx: 12, fill: "none", stroke: cor, "stroke-width": 6 }),
       svg("rect", { x: 13.5, y: 13.5, width: 293, height: 105, rx: 6, fill: "none", stroke: cor, "stroke-width": 1.8 }),
       escrever(grande, 160, pequena ? 69 : 57 + maiuscula / 2, corpo, cor),
-      ...(pequena ? [svg("rect", { x: 40, y: 76, width: 240, height: 24, rx: 3, fill: cor, mask: "url(#vazado)" })] : []),
     ),
-    // a letra miúda fica fora da falha de tinta, senão não se lê
+    // a falha de tinta come letra pequena: a faixa leva só o grão, e a última linha sai limpa
+    ...(pequena ? [svg("g", { filter: "url(#faixa)" }, svg("rect", { x: 40, y: 76, width: 240, height: 24, rx: 3, fill: cor, mask: "url(#vazado)" }))] : []),
     escrever(`LISTA DA ANS · ${hoje.getDate()} ${MESES[hoje.getMonth()]} ${hoje.getFullYear()}`, 160, 112.5, 12, cor, 70),
   );
   const marca = el("div", "tinta", desenho);
@@ -195,7 +199,7 @@ function codigo(item: ItemPublico): HTMLElement {
 function camposDoItem(r: RespostaPublica, item: ItemPublico): HTMLElement[] {
   const planos = item.planos.filter((p) => p !== "referencia").map(nomeDoPlano);
   const campos = [
-    campo("nome", "3", "Na lista da ANS, isso se chama", el("p", "datilo", item.nome), pecas(item)),
+    campo("nome", "3", item.situacao === "fora" ? "Nome oficial do que você perguntou" : "Na lista da ANS, isso se chama", el("p", "datilo", item.nome), pecas(item)),
     campo("area", "4", "Carimbo", carimbar(r.carimbo)),
     campo(item.planos.length ? "codigo terco" : "", "5", "Código TUSS", codigo(item)),
   ];
