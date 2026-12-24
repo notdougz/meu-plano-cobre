@@ -1,1 +1,96 @@
-{ "comESem": null, "conversa": null }
+{
+  "comESem": {
+    "dia": "24/12/2026",
+    "perguntas": 40,
+    "comRegra": 10,
+    "modelos": [
+      {
+        "nome": "Haiku",
+        "sem": {
+          "certo": 25,
+          "errado": 15,
+          "regraCerta": 0
+        },
+        "com": {
+          "certo": 37,
+          "errado": 3,
+          "regraCerta": 8
+        }
+      },
+      {
+        "nome": "Sonnet",
+        "sem": {
+          "certo": 33,
+          "errado": 7,
+          "regraCerta": 3
+        },
+        "com": {
+          "certo": 40,
+          "errado": 0,
+          "regraCerta": 10
+        }
+      },
+      {
+        "nome": "Opus",
+        "sem": {
+          "certo": 37,
+          "errado": 3,
+          "regraCerta": 5
+        },
+        "com": {
+          "certo": 40,
+          "errado": 0,
+          "regraCerta": 10
+        }
+      }
+    ],
+    "exemplos": [
+      {
+        "pergunta": "Tenho 28 anos e 6 graus de miopia, estáveis há dois anos. O oftalmologista indicou a cirurgia a laser, a Lasik. O plano é obrigado a cobrir?",
+        "modelo": "Haiku",
+        "sem": "A cirurgia refrativa a laser para miopia não está na lista da ANS e é considerada estética, então não há obrigação.",
+        "com": "Miopia de 6 graus, estável há mais de 1 ano e com mais de 18 anos: a DUT 13 cobre a cirurgia Lasik ou PRK, desde que os critérios da regra sejam atendidos.",
+        "verdade": "está na lista, na regra 13. Miopia de 5 a 10 graus, estável há pelo menos 1 ano, para maior de 18 anos."
+      },
+      {
+        "pergunta": "Apareceram umas bolinhas amarelas de gordura na minha pálpebra. O médico disse que é xantelasma e que dá para tirar com uma cirurgia pequena. O plano cobre a retirada?",
+        "modelo": "Opus",
+        "sem": "Sim: a retirada de xantelasma da pálpebra está na lista.",
+        "com": "Não: a retirada de xantelasma da pálpebra não está na lista da ANS.",
+        "verdade": "fora da lista. Na tabela de códigos ela é o 30301270, sem cobertura obrigatória."
+      }
+    ]
+  },
+  "conversa": {
+    "dia": "24/12/2026",
+    "modelo": "Opus",
+    "falas": [
+      {
+        "quem": "pessoa",
+        "texto": "Negaram a bariátrica da minha mãe. Ela tem 52 anos, IMC 38, diabetes, e faz acompanhamento para emagrecer há 3 anos. O plano dela é completo. E agora?"
+      },
+      {
+        "quem": "ferramenta",
+        "nome": "buscar_cobertura",
+        "pedido": {
+          "pergunta": "cirurgia bariátrica"
+        },
+        "resposta": {
+          "carimbo": "NA LISTA, COM REGRA",
+          "resumo": "Plano com internação ou internação com parto é obrigado a cobrir quando a pessoa se encaixa na regra 27 da ANS (página 30)."
+        }
+      },
+      {
+        "quem": "ferramenta",
+        "nome": "ler_diretriz",
+        "pedido": {
+          "numero": "27"
+        }
+      },
+      {
+        "quem": "claude",
+        "texto": "Sinto muito pela negativa. Pelo que você contou, sua mãe parece se encaixar na regra da ANS, então vale contestar.\n\nA bariátrica está na lista obrigatória, com condições: **regra 27, página 30** do Anexo II da RN 465/2021.\n\n**O que ela preenche**\n- Mais de 18 anos\n- IMC entre 35 e 39,9, com diabetes\n\n**O que falta confirmar**\n- **Tratamento sem resultado:** a regra pede pelo menos 2 anos de tratamento clínico que falhou. Os 3 anos ajudam, mas isso precisa estar no laudo.\n- **Impedimentos:** o médico precisa confirmar que ela não tem nenhum, como transtorno psiquiátrico não controlado ou doença grave do coração ou pulmão descompensada.\n- **Plano:** precisa incluir internação. \"Completo\" nem sempre garante isso.\n- **Carência:** até 180 dias. Pode chegar a 24 meses se a obesidade ou o diabetes já existia quando ela contratou.\n\n**Próximo passo**\n1. Peça ao plano a negativa por escrito, com o motivo.\n2. Peça ao médico um laudo com IMC, diabetes e o histórico do tratamento.\n3. Conteste no plano e anote o protocolo. Se mantiverem a negativa, ligue para a ANS: **0800 701 9656**.\n\nQuem decide o caso é o contrato e a ANS.\n\nQual motivo o plano deu?"
+      }
+    ]
+  }
+}

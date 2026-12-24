@@ -2,6 +2,7 @@
 import type { RespostaPublica } from "../src/resposta.ts";
 import { tintaDe } from "./carimbo.ts";
 import { $, el } from "./guia.ts";
+import { lerMarcas } from "./marcas.ts";
 
 type Nota = "certo" | "escolha" | "nao-achei" | "errado";
 interface Prova {
@@ -15,21 +16,20 @@ export interface Gravacao {
   comESem: null | {
     dia: string;
     perguntas: number;
+    /** em quantas delas a resposta depende de uma regra com número */
+    comRegra: number;
     modelos: { nome: string; sem: Placar; com: Placar }[];
-    /** uma pergunta em que a diferença se vê */
+    /** perguntas em que a diferença se vê, com o texto que cada um escreveu */
     exemplos: { pergunta: string; modelo: string; sem: string; com: string; verdade: string }[];
   };
   /** uma conversa de verdade, na ordem em que aconteceu */
   conversa: null | { dia: string; modelo: string; falas: Fala[] };
 }
-/** certo + errado + naoSabe = total de perguntas; regraErrada conta à parte, dentro delas */
+/** certo + errado = total de perguntas; regraCerta é das que têm regra */
 export interface Placar {
   certo: number;
   errado: number;
-  /** disse que não sabe ou mandou conferir */
-  naoSabe: number;
-  /** citou número de regra que não existe ou é de outra coisa */
-  regraErrada: number;
+  regraCerta: number;
 }
 export type Fala =
   | { quem: "pessoa" | "claude"; texto: string }
@@ -154,28 +154,28 @@ function comESem(g: NonNullable<Gravacao["comESem"]>): void {
     const barra = el("span", "barra");
     for (const [parte, classe] of [
       [p.certo, "certo"],
-      [p.naoSabe, "nao-achei"],
       [p.errado, "errado"],
     ] as const) {
       const i = el("i", `nota-${classe}`, parte ? String(parte) : "");
       i.style.width = `${(parte / g.perguntas) * 100}%`;
       barra.append(i);
     }
-    return el("li", "", el("span", "degrau", nome, ...(p.regraErrada ? [el("small", "", `citou ${p.regraErrada} regra${p.regraErrada > 1 ? "s" : ""} errada${p.regraErrada > 1 ? "s" : ""}`)] : [])), barra, el("b", "", `${numero((p.certo / g.perguntas) * 100)}%`));
+    return el("li", "", el("span", "degrau", nome, el("small", "", `número da regra: ${p.regraCerta} de ${g.comRegra}`)), barra, el("b", "", `${numero((p.certo / g.perguntas) * 100, p.errado ? 1 : 0)}%`));
   };
   const lista = el("ol", "escada placar");
-  for (const m of g.modelos) lista.append(linha(`${m.nome}, sozinho`, m.sem), linha(`${m.nome}, com a lista`, m.com));
+  for (const m of g.modelos) lista.append(linha(`${m.nome}, de memória`, m.sem), linha(`${m.nome}, com a lista`, m.com));
   $("com-e-sem").replaceChildren(
     el("span", "rotulo", el("b", "", "19"), " O mesmo Claude, com e sem a lista"),
-    el("p", "", `As mesmas ${g.perguntas} perguntas da prova, feitas em ${g.dia}. Verde é resposta certa, cinza é “não sei”, vermelho é resposta errada dita com certeza.`),
+    el("p", "", `As mesmas ${g.perguntas} perguntas para cada modelo, duas vezes: de memória e podendo consultar este servidor. Uma rodada cada, em ${g.dia}. Verde é resposta certa, vermelho é errada.`),
+    el("p", "", "O modelo menor com a lista acertou o mesmo que o maior de memória. E em 10 perguntas a resposta depende de uma regra: citar o número dela é o que dá para mostrar ao plano."),
     lista,
     ...g.exemplos.map((e) =>
       el(
         "div",
         "duas-respostas",
         el("p", "pergunta-da-ficha", e.pergunta),
-        el("p", "", el("b", "", `${e.modelo}, sozinho: `), e.sem),
-        el("p", "", el("b", "", "Com a lista: "), e.com),
+        el("p", "", el("b", "", `${e.modelo}, de memória: `), e.sem),
+        el("p", "", el("b", "", `${e.modelo}, com a lista: `), e.com),
         el("p", "miudo", `O certo: ${e.verdade}`),
       ),
     ),
@@ -183,14 +183,16 @@ function comESem(g: NonNullable<Gravacao["comESem"]>): void {
   $("com-e-sem").hidden = false;
 }
 
+/** O texto do Claude do jeito que veio, com o negrito e as listas que ele marcou. */
+function escrito(texto: string): HTMLElement[] {
+  const linha = (trechos: { texto: string; forte: boolean }[]) => trechos.map((t) => (t.forte ? el("b", "", t.texto) : t.texto));
+  return lerMarcas(texto).map(({ tipo, linhas }) => (tipo === "p" ? el("p", "", ...linhas.flatMap((l, i) => [...(i ? ["\n"] : []), ...linha(l)])) : el(tipo, "", ...linhas.map((l) => el("li", "", ...linha(l))))));
+}
+
 function conversa(c: NonNullable<Gravacao["conversa"]>): void {
   const falas = c.falas.map((f) => {
-    if (f.quem !== "ferramenta") {
-      // o modelo escreve **negrito** e parágrafos; o resto fica como veio
-      const paragrafos = f.texto.split(/\n{2,}/).map((t) => el("p", "", ...t.split(/(\*\*[^*]+\*\*)/).map((x) => (x.startsWith("**") ? el("b", "", x.slice(2, -2)) : x))));
-      return el("div", `fala-${f.quem}`, ...paragrafos);
-    }
-    const d = el("details", "fala-ferramenta", el("summary", "", `usou ${f.nome}`, ...(f.resposta ? [el("span", `mini tinta-${tintaDe(f.resposta.carimbo)}`, f.resposta.carimbo)] : [])), el("code", "", JSON.stringify(f.pedido)));
+    if (f.quem !== "ferramenta") return el("div", `fala-${f.quem}`, ...escrito(f.texto));
+    const d = el("details", "fala-ferramenta", el("summary", "", `consultou ${f.nome}`, ...(f.resposta ? [el("span", `mini tinta-${tintaDe(f.resposta.carimbo)}`, f.resposta.carimbo)] : [])), el("code", "", JSON.stringify(f.pedido)));
     if (f.resposta) d.append(el("p", "", f.resposta.resumo));
     return d;
   });
