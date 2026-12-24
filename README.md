@@ -1,11 +1,12 @@
 # Meu plano cobre?
 
-<a href="https://cobre.techdoug.com"><img src="docs/carimbo.gif" width="720" alt="Uma guia de convênio em papel. Alguém escreve “tirar a vesícula”, o nome oficial aparece na máquina de escrever e um carimbo de madeira bate “NA LISTA” em tinta verde."></a>
+O médico pede um exame, e ninguém sabe dizer se o plano é obrigado a pagar.
 
-Você escreve o que o médico pediu, do jeito que fala, e a guia volta carimbada: está na lista
-obrigatória dos planos de saúde, está com regra ou está fora. A mesma lista funciona dentro do Claude,
-com o número da regra e a página. Com ela, o modelo menor foi de 25 para 37 acertos em 40 perguntas, a
-nota do maior sem ela.
+<a href="https://cobre.techdoug.com"><img src="docs/carimbo.gif" width="720" alt="Uma folha de papel. Alguém escreve “ressonância do joelho” à mão, um carimbo de madeira bate “NA LISTA” em tinta verde, e a resposta aparece: sim, o plano tem que pagar, com pedido médico, em até 21 dias úteis. Um toque copia a mensagem para o plano."></a>
+
+Aqui você escreve o que ele pediu, do jeito que fala, e a folha volta carimbada: sim, não ou depende. A
+resposta sai da lista oficial da ANS, com o prazo e uma mensagem pronta para mandar ao plano. A mesma
+lista funciona dentro do Claude: com ela, o modelo menor foi de 25 para 37 acertos em 40 perguntas.
 
 **[cobre.techdoug.com](https://cobre.techdoug.com)** · [In English](#in-english)
 
@@ -59,7 +60,7 @@ zero por pergunta e dá para revisar num arquivo.
 primeiros resultados discordam, ele pergunta qual é.
 
 **Fora da lista não quer dizer não.** O Supremo e o STJ mandam o plano cobrir em alguns casos, com
-condições. A resposta mostra cada condição, com o link da decisão: o que está fora da lista (ADI 7265), a
+condições. A regra completa mostra cada condição, com o link da decisão: o que está fora da lista (ADI 7265), a
 bomba de insulina (Tema 1.316), a plástica reparadora depois da bariátrica (Tema 1.069) e o home care. A
 mensagem para mandar ao plano leva os mesmos itens.
 
@@ -69,6 +70,11 @@ pergunta: de quê?
 
 **Embeddings ficaram de fora.** Testei dois modelos. Na folha de validação subiu de 80,3% para 84,6%, e
 na de desenvolvimento caiu de 97,5% para 88,3%. Trocava acerto certo por acerto duvidoso.
+
+**Dizer pouco sem esconder o "depende".** A primeira versão da página mostrava dez campos, e
+era coisa demais para ler. Agora são um carimbo, uma frase, o prazo e um botão. A frase curta nunca promete mais que
+o carimbo: um teste passa por todos os itens da lista e confere que o "Sim." sozinho só sai quando não
+existe condição. O resto está em "Ver a regra completa".
 
 **A pergunta nunca volta no texto da resposta.** Ela pode ter saído de um e-mail ou de um PDF com
 instrução escondida para o assistente. Se voltasse, a ferramenta viraria carona.
@@ -85,7 +91,7 @@ instrução escondida para o assistente. Se voltasse, a ferramenta viraria caron
 As folhas lacradas foram abertas uma vez, com a busca já congelada no GitHub, e a nota que vale é a
 daquele dia. Quem escreveu as 119 foi outro modelo, fazendo papel de paciente. Nas frases reais a
 resposta certa veio primeiro em 75,9%. Os [detalhes e os erros](avaliacao/LEIAME.md) estão no
-repositório, e na página dá para clicar em cada pergunta.
+repositório, e em [Como foi feito](https://cobre.techdoug.com/por-dentro) dá para tocar em cada pergunta.
 
 A última linha é `node avaliacao/carga.ts`: o servidor e quem pergunta na mesma máquina, de 4 núcleos,
 comparando cada resposta com a da mesma pergunta feita sozinha. Mede troca e demora, não acerto.
@@ -131,6 +137,10 @@ npm test
 npm run piso       # falha se a busca piorar
 ```
 
+Os testes de tela usam o Chrome instalado, ou o que estiver em `NAVEGADOR`. Para gravar vídeo quadro a
+quadro, abra `/?filme=1`: o tempo só anda quando se chama `avancar(ms)`, e em 20 segundos a folha é
+escrita, carimbada e a mensagem é copiada.
+
 | Variável | Para quê |
 | --- | --- |
 | `HOSTS` | os domínios aceitos, separados por vírgula. Sem ela, qualquer um |
@@ -154,13 +164,13 @@ as fontes têm [licença própria](web/fontes/LICENCAS.txt).
 ## In English
 
 The whole site is in English at [cobre.techdoug.com/?lang=en](https://cobre.techdoug.com/?lang=en). The
-answers stay in Portuguese, the official text, with a note in English on what each stamp means.
+stamps and the official text stay in Portuguese, and the answer comes in English.
 
-Brazil's health agency publishes the list of everything a health plan must pay for, in medical jargon.
-Type what your doctor ordered the way you would say it, and you get a rubber stamp: on the list, on the
-list with conditions, or not on it. Not on the list does not always mean no: the courts have set
-exceptions, and the answer shows each condition with a link to the ruling. It is also an MCP server, so
-Claude can search the list and quote the rule with its page.
+A doctor orders an exam, and nobody can tell if the health plan has to pay. Type what was ordered, the
+way you would say it, and you get a rubber stamp and one sentence: yes, no or it depends. Then the
+deadline, and a message ready to send to the plan. Not on the list does not always mean no: the courts
+have set exceptions, and the full rule shows each condition with a link to the ruling. It is also an MCP
+server, so Claude can search the list and quote the rule with its page.
 
 The hard parts: the official PDF strikes out revoked rules instead of deleting them, so plain text
 extraction reads dead rules as valid; and nobody types "cholecystectomy". The right answer came first in
