@@ -1,0 +1,22 @@
+{
+  "name": "meu-plano-cobre",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A lista oficial da ANS com busca em português de gente e um servidor MCP que qualquer Claude pode usar.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --watch src/servidor.ts",
+    "start": "node src/servidor.ts",
+    "test": "node --test \"testes/*.test.ts\"",
+    "tipos": "tsc",
+    "avaliar": "node avaliacao/avaliar-busca.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
