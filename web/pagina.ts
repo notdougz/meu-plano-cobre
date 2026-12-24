@@ -1,215 +1,229 @@
-/** Liga a guia: escreve, pergunta, preenche e carimba. */
-import type { RespostaPublica } from "../src/resposta.ts";
+/** Liga a folha: escreve, pergunta, carimba e responde, uma coisa de cada vez. */
+import type { ItemPublico, RespostaPublica } from "../src/resposta.ts";
 import { bater, type Batida } from "./carimbo.ts";
 import { carta } from "./carta.ts";
-import { montarPorDentro } from "./dentro.ts";
-import { $, comErro, emBranco, emFrase, preencher, type AoAgir } from "./guia.ts";
+import { $, calmo, el } from "./dom.ts";
+import { comErro, preencher, type AoAgir } from "./folha.ts";
 import { t } from "./idioma.ts";
 import { abrirRegra } from "./regra.ts";
+import { agora, esperar, filme, semContar } from "./relogio.ts";
 
-type ComTempo = RespostaPublica & { ms: number };
+const DEMONSTRACAO = "ressonância do joelho";
 
 const guia = $<HTMLFormElement>("guia");
 const entrada = $<HTMLInputElement>("pergunta");
-const lugar = $("lugar-do-carimbo");
+const carimbar = $<HTMLButtonElement>("carimbar");
 const resposta = $("resposta");
-const calmo = matchMedia("(prefers-reduced-motion: reduce)");
+const lugar = $("lugar-do-carimbo");
+const aviso = $("aviso");
+const bilhete = $("bilhete");
 
-/** o que está na guia agora */
-let atual: { pergunta: string; r: RespostaPublica } | undefined;
-let opcoes: ComTempo | undefined;
+/** quanto cada linha espera pela anterior, em ms */
+interface Ritmo {
+  dobra: number;
+  carimbo: number;
+  frase: number;
+  prazo: number;
+}
+const NORMAL: Ritmo = { dobra: 230, carimbo: 760, frase: 480, prazo: 320 };
+const DE_FILME: Ritmo = { dobra: 520, carimbo: 1500, frase: 1900, prazo: 1700 };
+
+/** "inicio": folha limpa, com os exemplos. "escrever": a pessoa está trocando a pergunta. "resposta": carimbada. */
+type Fase = "inicio" | "escrever" | "resposta";
+const irPara = (fase: Fase) => (guia.dataset.fase = fase);
+
+/** Cada coisa nova que a pessoa faz ganha uma vez. O que ficou de uma vez anterior para no próximo passo. */
+let vez = 0;
+let demonstrando = false;
+let opcoes: { r: RespostaPublica; pergunta: string } | undefined;
 let pedido: AbortController | undefined;
 let batida: Batida | undefined;
-let esperaPergunta = 0;
-let esperaCarimbo = 0;
+let naFolha = "";
 
-const planos = () => [...guia.querySelectorAll<HTMLInputElement>('input[name="plano"]:checked')].map((c) => c.value);
+function limparFolha(fase: Fase): void {
+  vez++;
+  pedido?.abort();
+  batida?.parar();
+  lugar.replaceChildren();
+  aviso.textContent = "";
+  naFolha = "";
+  guardarBilhete();
+  irPara(fase);
+}
 
 /** A pergunta fica depois do "#", que o navegador nunca manda ao servidor. */
-function guardarNoEndereco(pergunta: string): void {
-  const p = new URLSearchParams();
-  if (pergunta) p.set("pergunta", pergunta);
-  if (pergunta && planos().length) p.set("plano", planos().join(" "));
-  history.replaceState(null, "", pergunta ? `#${p}` : location.pathname + location.search);
-}
+const guardarNoEndereco = (pergunta: string) => history.replaceState(null, "", pergunta ? `#${new URLSearchParams({ pergunta })}` : location.pathname + location.search);
 
-/** A folha carimbada sai de cima, como quem destaca a via, e a de baixo está limpa. */
-function trocarFolha(): void {
-  batida?.parar();
-  batida = undefined;
-  if (!lugar.childElementCount) return;
-  if (!calmo.matches && document.visibilityState === "visible") {
-    const copia = resposta.cloneNode(true) as HTMLElement;
-    copia.classList.add("folha-que-sai");
-    copia.setAttribute("aria-hidden", "true");
-    copia.inert = true;
-    for (const e of [copia, ...copia.querySelectorAll("[id]")]) if (!e.closest("svg")) e.removeAttribute("id");
-    copia.style.top = `${resposta.offsetTop}px`;
-    copia.style.left = `${resposta.offsetLeft}px`;
-    copia.style.width = `${resposta.offsetWidth}px`;
-    copia.style.height = `${resposta.offsetHeight}px`;
-    guia.append(copia);
-    copia
-      .animate(
-        [
-          { transform: "none", opacity: 1 },
-          { transform: "translate(18px, -14px) rotate(-1.6deg)", opacity: 1, offset: 0.4 },
-          { transform: "translate(90px, -190px) rotate(-7deg)", opacity: 0 },
-        ],
-        { duration: 420, easing: "cubic-bezier(.5,.1,.7,.6)" },
-      )
-      .finished.finally(() => copia.remove());
+/* ---------- a mensagem para o plano ---------- */
+
+let sumirBilhete = 0;
+function guardarBilhete(): void {
+  clearTimeout(sumirBilhete);
+  bilhete.hidden = true;
+}
+async function copiar(texto: string, colar: string): Promise<void> {
+  let deu = true;
+  try {
+    if (!filme) await navigator.clipboard.writeText(texto);
+  } catch {
+    deu = false;
   }
-  lugar.replaceChildren();
+  clearTimeout(sumirBilhete);
+  bilhete.replaceChildren(el("b", "", deu ? colar : t("O navegador não deixou copiar. Selecione o texto:", "The browser did not allow it. Select the text:")), el("p", "", texto));
+  bilhete.classList.toggle("inteiro", !deu);
+  bilhete.hidden = false;
+  if (deu && !filme) sumirBilhete = window.setTimeout(guardarBilhete, 7000);
 }
-
-function carimbar(): void {
-  clearTimeout(esperaCarimbo);
-  if (!atual) return;
-  $("anuncio").textContent = emFrase(atual.r);
-  // quem está passando mal não precisa de carimbo
-  if (atual.r.certeza === "urgencia") return;
-  batida?.parar();
-  batida = bater(lugar, guia, atual.r.carimbo, atual.r.base.toUpperCase());
-}
+document.addEventListener("pointerdown", (e) => {
+  if (!bilhete.hidden && !(bilhete.classList.contains("inteiro") && bilhete.contains(e.target as Node))) guardarBilhete();
+});
 
 const agir: AoAgir = {
-  lerRegra: (regra) => void abrirRegra(regra),
-  async copiar(botao, r) {
-    const antes = botao.textContent;
-    try {
-      await navigator.clipboard.writeText(carta(r));
-      botao.textContent = t("Copiado, é só colar", "Copied, just paste it");
-    } catch {
-      botao.textContent = t("O navegador não deixou copiar", "The browser did not allow it");
-    }
-    setTimeout(() => (botao.textContent = antes), 2600);
-  },
-  escolher: (item) => void perguntar(carimbar, item.id),
+  copiar: (r) => void copiar(carta(r), t("Mensagem copiada. É só colar.", "Message copied, in Portuguese. Just paste it.")),
+  regra: (r) => void abrirRegra(r),
+  escolher: (item) => void perguntar(entrada.value.trim(), { item }),
   voltar() {
     if (!opcoes) return;
-    trocarFolha();
-    atual = { pergunta: entrada.value, r: opcoes };
-    preencher(opcoes, agir);
-    esperaCarimbo = window.setTimeout(carimbar, calmo.matches ? 0 : 260);
+    const { r } = opcoes;
+    limparFolha("resposta");
+    void responder(r, vez, NORMAL);
   },
 };
 
-/** Com `item`, a pessoa já escolheu entre as opções: a resposta é daquele item, e dá para voltar. */
-async function perguntar(depois?: () => void, item?: string): Promise<void> {
-  clearTimeout(esperaPergunta);
-  const pergunta = entrada.value.trim();
-  pedido?.abort();
-  if (!pergunta) {
-    trocarFolha();
-    atual = undefined;
-    emBranco();
-    guardarNoEndereco("");
-    return;
+/* ---------- a resposta ---------- */
+
+/** Dobra a ajuda, bate o carimbo, e só depois diz a frase, o prazo e o que dá para fazer. */
+async function responder(r: RespostaPublica, minha: number, ritmo: Ritmo, daEscolha = false): Promise<void> {
+  preencher(r, agir, daEscolha);
+  const passo = (n: number) => (resposta.dataset.passo = String(n));
+  const parado = calmo();
+  // quem está passando mal não espera carimbo nenhum
+  passo(parado || r.urgencia ? 3 : 0);
+  irPara("resposta");
+  tamanhoDaLetra();
+  naFolha = entrada.value.trim();
+  if (guia.getBoundingClientRect().top < -40) scrollTo({ top: 0, behavior: parado ? "auto" : "smooth" });
+  if (r.certeza === "urgencia") return;
+  const seguir = async (ms: number) => {
+    if (!parado) await esperar(ms);
+    return minha === vez;
+  };
+  if (!(await seguir(ritmo.dobra))) return;
+  batida = bater(lugar, guia, r.carimbo, "");
+  for (const [n, ms] of [ritmo.carimbo, ritmo.frase, ritmo.prazo].entries()) {
+    if (!(await seguir(ms))) return;
+    if (!r.urgencia) passo(n + 1);
   }
+}
+
+function falhar(texto: string, tentar?: () => void): void {
+  comErro(texto, tentar);
+  resposta.dataset.passo = "3";
+  irPara("resposta");
+}
+
+interface Pedido {
+  /** a pessoa já escolheu entre as opções: a resposta é daquele item, e dá para voltar */
+  item?: ItemPublico;
+  ritmo?: Ritmo;
+}
+
+async function perguntar(pergunta: string, { item, ritmo = NORMAL }: Pedido = {}): Promise<void> {
+  limparFolha(guia.dataset.fase as Fase);
+  const minha = vez;
   const meu = (pedido = new AbortController());
-  let demorou = false;
-  const relogio = setTimeout(() => {
-    demorou = true;
-    meu.abort();
-  }, 9000);
+  const relogio = setTimeout(() => meu.abort("demorou"), 9000);
+  const deNovo = () => void perguntar(pergunta, { ...(item ? { item } : {}), ritmo });
   try {
-    const marcados = planos();
-    const r = await fetch("/api/perguntar", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ pergunta, ...(item ? { item } : {}), ...(marcados.length ? { planos: marcados } : {}) }),
-      signal: meu.signal,
-    });
+    const r = await semContar(
+      fetch("/api/perguntar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pergunta, ...(item ? { item: item.id } : {}) }),
+        signal: meu.signal,
+      }),
+    );
+    if (minha !== vez) return;
     if (r.status === 429) {
       const segundos = Number(r.headers.get("retry-after") ?? 3);
-      trocarFolha();
-      atual = undefined;
-      comErro(t(`Muita pergunta de uma vez só. Tento de novo sozinho em ${segundos} segundo${segundos === 1 ? "" : "s"}.`, `Too many questions at once. I will try again by myself in ${segundos} second${segundos === 1 ? "" : "s"}.`));
-      esperaPergunta = window.setTimeout(() => void perguntar(depois, item), segundos * 1000 + 150);
+      falhar(t(`Muita pergunta de uma vez só. Tento de novo em ${segundos} s.`, `Too many questions at once. Trying again in ${segundos} s.`));
+      await esperar(segundos * 1000 + 150);
+      if (minha === vez) deNovo();
       return;
     }
     if (!r.ok) throw new Error(String(r.status));
-    const dados: ComTempo = await r.json();
-    if (meu.signal.aborted) return;
-    trocarFolha();
-    if (!item) opcoes = dados.itens.length > 1 && dados.certeza !== "carimbo" ? dados : undefined;
-    atual = { pergunta, r: dados };
-    preencher(dados, agir, !!item);
-    guardarNoEndereco(pergunta);
-    depois?.();
+    const dados: RespostaPublica = await semContar(r.json());
+    if (minha !== vez) return;
+    if (!item) opcoes = dados.certeza !== "carimbo" && dados.itens.length ? { r: dados, pergunta } : undefined;
+    if (!demonstrando) guardarNoEndereco(pergunta);
+    await responder(dados, minha, ritmo, !!item && !!opcoes);
   } catch {
-    if (meu.signal.aborted && !demorou) return;
-    trocarFolha();
-    atual = undefined;
-    comErro(
-        navigator.onLine
-          ? t("Não consegui falar com o servidor agora. A lista continua lá: tente de novo em instantes.", "I could not reach the server now. The list is still there: try again in a moment.")
-          : t("Você está sem internet. Quando voltar, é só tentar de novo.", "You are offline. When you are back, just try again."),
-      () => void perguntar(carimbar, item),
+    if (minha !== vez) return;
+    falhar(
+      navigator.onLine
+        ? t("Não consegui falar com o servidor agora. Tente de novo em instantes.", "I could not reach the server now. Try again in a moment.")
+        : t("Você está sem internet. Quando voltar, é só tentar de novo.", "You are offline. When you are back, just try again."),
+      deNovo,
     );
   } finally {
     clearTimeout(relogio);
   }
 }
 
+/* ---------- escrever ---------- */
+
+const regua = document.createElement("canvas").getContext("2d")!;
+/** A letra encolhe até a pergunta inteira caber no campo. Cada navegador diz uma largura para o campo, então a régua mede. */
 function tamanhoDaLetra(): void {
-  const n = entrada.value.length;
-  entrada.classList.toggle("comprida", n > 34);
-  entrada.classList.toggle("enorme", n > 58);
+  for (const tamanho of ["", "comprida", "enorme"]) {
+    entrada.className = tamanho;
+    const { fontSize, fontFamily, paddingLeft, paddingRight } = getComputedStyle(entrada);
+    regua.font = `${fontSize} ${fontFamily}`;
+    if (regua.measureText(entrada.value).width + 4 <= entrada.offsetWidth - 4 - parseFloat(paddingLeft) - parseFloat(paddingRight)) return;
+  }
 }
 
-/** Escreve letra por letra, como quem preenche. Qualquer toque da pessoa interrompe. */
-let escrita = 0;
-function pararDeEscrever(): void {
-  escrita++;
-}
-async function escrever(texto: string, porLetra: number): Promise<boolean> {
-  const minha = ++escrita;
-  if (calmo.matches) entrada.value = texto;
-  else {
-    // cada letra tem a sua hora marcada: em aparelho lento saem duas de uma vez, e a escrita não atrasa
-    let hora = performance.now();
-    const horas = texto.split("").map((letra) => (hora += porLetra * (letra === " " ? 1.6 : 0.7 + Math.random() * 0.6)));
+/** Letra por letra, como quem preenche. Em aparelho lento saem duas de uma vez, e a escrita não atrasa. */
+async function escrever(texto: string, porLetra: number, minha: number): Promise<boolean> {
+  if (!calmo()) {
+    const comeco = agora();
     for (let n = 0; n < texto.length; ) {
-      const agora = performance.now();
-      do n++;
-      while (n < texto.length && horas[n - 1]! <= agora);
+      n = Math.min(texto.length, Math.max(n + 1, Math.floor((agora() - comeco) / porLetra)));
       entrada.value = texto.slice(0, n);
-      await new Promise((r) => setTimeout(r, horas[n - 1]! - performance.now()));
-      if (minha !== escrita) return false;
+      tamanhoDaLetra();
+      await esperar(comeco + (n + 1) * porLetra - agora());
+      if (minha !== vez) return false;
     }
   }
+  entrada.value = texto;
   tamanhoDaLetra();
   return true;
 }
 
-const aviso = $("aviso");
+async function apertar(botao: HTMLElement): Promise<void> {
+  if (calmo()) return;
+  botao.classList.add("apertado");
+  await esperar(150);
+  botao.classList.remove("apertado");
+}
+
+async function porExemplo(texto: string): Promise<void> {
+  limparFolha("inicio");
+  if (await escrever(texto, Math.min(34, 700 / texto.length), vez)) await perguntar(texto);
+}
+
 entrada.addEventListener("input", () => {
-  aviso.textContent = "";
-  pararDeEscrever();
   tamanhoDaLetra();
-  clearTimeout(esperaPergunta);
-  clearTimeout(esperaCarimbo);
-  pedido?.abort();
-  const parou = performance.now();
-  esperaPergunta = window.setTimeout(
-    () =>
-      void perguntar(() => {
-        // o carimbo só cai quando a pessoa para de escrever
-        esperaCarimbo = window.setTimeout(carimbar, Math.max(0, 720 - (performance.now() - parou)));
-      }),
-    160,
-  );
+  aviso.textContent = "";
+  if (guia.dataset.fase === "resposta") limparFolha("escrever");
 });
-// a demonstração deixa um texto no campo: quem clica quer escrever o seu por cima
+// a folha carimbada deixa um texto no campo: quem toca nele quer escrever o seu por cima
 let falta = false;
 const selecionarTudo = () => {
   if (falta) entrada.select();
   falta = false;
 };
 entrada.addEventListener("focus", () => {
-  pararDeEscrever();
   falta = true;
   // no próximo quadro, porque o clique ainda vai pôr o cursor; se a primeira tecla chegar antes, ela mesma seleciona
   requestAnimationFrame(selecionarTudo);
@@ -218,74 +232,98 @@ entrada.addEventListener("keydown", selecionarTudo);
 
 guia.addEventListener("submit", (e) => {
   e.preventDefault();
-  pararDeEscrever();
   const pergunta = entrada.value.trim();
   if (!pergunta) {
-    aviso.textContent = t(
-      "Escreva primeiro o que o médico pediu. Pode ser do seu jeito, como “ressonância do joelho”, ou o código de 8 números que está no pedido.",
-      "First type what the doctor ordered, in Portuguese. For example: “ressonância do joelho” (knee MRI), or the 8-digit code on the order.",
-    );
+    aviso.textContent = t("Escreva primeiro o que o médico pediu, do jeito que você fala.", "First type what the doctor ordered, in Portuguese.");
     return entrada.focus();
   }
-  if (atual?.pergunta === pergunta) carimbar();
-  else void perguntar(carimbar);
   if (matchMedia("(pointer: coarse)").matches) entrada.blur();
+  if (guia.dataset.fase !== "resposta" || pergunta !== naFolha) void perguntar(pergunta);
 });
-for (const c of guia.querySelectorAll('input[name="plano"]')) c.addEventListener("change", () => entrada.value.trim() && void perguntar(carimbar));
-
-export async function perguntarPor(texto: string): Promise<void> {
-  const caixa = guia.getBoundingClientRect();
-  if (caixa.top < -40 || caixa.top > innerHeight * 0.5) guia.scrollIntoView({ behavior: calmo.matches ? "auto" : "smooth", block: "start" });
-  clearTimeout(esperaCarimbo);
-  pedido?.abort();
-  aviso.textContent = "";
-  if (await escrever(texto, Math.min(26, 1000 / texto.length))) await perguntar(carimbar);
-}
+$("limpar").addEventListener("click", () => {
+  limparFolha("inicio");
+  opcoes = undefined;
+  entrada.value = "";
+  tamanhoDaLetra();
+  guardarNoEndereco("");
+  entrada.focus();
+});
 $("exemplos").addEventListener("click", (e) => {
   const b = (e.target as Element).closest("button");
-  if (b) void perguntarPor(b.firstElementChild!.textContent!);
+  if (b) void porExemplo(b.firstElementChild!.textContent!);
 });
-document.addEventListener("pergunte", (e) => void perguntarPor((e as CustomEvent<string>).detail));
-
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copiar]"))
-  b.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(b.dataset.copiar!);
-      b.classList.add("copiado");
-      setTimeout(() => b.classList.remove("copiado"), 2000);
-    } catch {
-      getSelection()?.selectAllChildren(b);
-    }
-  });
+  b.addEventListener("click", () => void copiar(b.dataset.copiar!, t("Endereço copiado.", "Address copied.")));
+
+/* ---------- ao abrir ---------- */
 
 function abrirPeloEndereco(): boolean {
-  const p = new URLSearchParams(location.hash.slice(1));
-  const pergunta = p.get("pergunta")?.slice(0, 160);
+  const pergunta = new URLSearchParams(location.hash.slice(1)).get("pergunta")?.trim().slice(0, 160);
   if (!pergunta) return false;
-  const marcados = new Set((p.get("plano") ?? "").split(" "));
-  for (const c of guia.querySelectorAll<HTMLInputElement>('input[name="plano"]')) c.checked = marcados.has(c.value);
   entrada.value = pergunta;
   tamanhoDaLetra();
-  void perguntar(carimbar);
+  void perguntar(pergunta);
   return true;
 }
 addEventListener("hashchange", abrirPeloEndereco);
-
 // trocar de idioma leva a pergunta junto
-$("outro-idioma").addEventListener("click", (e) => ((e.currentTarget as HTMLAnchorElement).hash = atual ? location.hash : ""));
-// o resumo em inglês morava aqui antes de a página inteira ter tradução
-if (location.hash === "#english") location.replace("/?lang=en");
+$("outro-idioma").addEventListener("click", (e) => ((e.currentTarget as HTMLAnchorElement).hash = location.hash));
 
-emBranco();
-void montarPorDentro();
-if (!abrirPeloEndereco()) {
-  // chegou agora: a guia se preenche sozinha uma vez, e para se a pessoa encostar nela
-  const parar = () => pararDeEscrever();
-  guia.addEventListener("pointerdown", parar, { once: true });
-  void (async () => {
-    await document.fonts.ready;
-    if (!calmo.matches) await new Promise((r) => setTimeout(r, 650));
-    if (escrita || entrada.value) return;
-    if (await escrever("tirar a vesícula", 62)) await perguntar(carimbar);
-  })();
+/** Chegou agora: a folha se preenche sozinha uma vez. Qualquer toque para tudo e devolve o campo limpo. */
+async function demonstrar(): Promise<void> {
+  const minha = vez;
+  demonstrando = true;
+  await esperar(calmo() ? 0 : 500);
+  if (minha !== vez || !(await escrever(DEMONSTRACAO, 68, minha))) return;
+  await esperar(calmo() ? 0 : 260);
+  if (minha !== vez) return;
+  await apertar(carimbar);
+  if (minha !== vez) return;
+  await perguntar(DEMONSTRACAO);
+  demonstrando = false;
 }
+function darLugar(): void {
+  if (!demonstrando) return;
+  demonstrando = false;
+  // a resposta já saiu: ela fica, e a pessoa escreve por cima quando quiser
+  if (guia.dataset.fase === "resposta") return;
+  limparFolha("inicio");
+  entrada.value = "";
+}
+for (const gesto of ["pointerdown", "keydown", "focusin"]) document.addEventListener(gesto, darLugar, { capture: true });
+
+/** A mesma sequência, mais devagar, com um dedo que toca nos botões. Só anda com avancar(ms): ver relogio.ts. */
+async function filmar(): Promise<void> {
+  const dedo = el("div", "dedo");
+  document.body.append(dedo);
+  const tocar = async (botao: HTMLElement) => {
+    const { left, top, width, height } = botao.getBoundingClientRect();
+    dedo.style.left = `${left + width * 0.62}px`;
+    dedo.style.top = `${top + height * 0.56}px`;
+    dedo.animate(
+      [
+        { opacity: 0, transform: "translate(26px, 60px) scale(1.25)" },
+        { opacity: 1, transform: "none", offset: 0.42, easing: "ease-in" },
+        { opacity: 1, transform: "scale(.78)", offset: 0.56 },
+        { opacity: 1, transform: "none", offset: 0.7 },
+        { opacity: 0, transform: "translate(10px, 30px) scale(1.1)" },
+      ],
+      { duration: 1200, easing: "ease-out" },
+    );
+    await esperar(620);
+    await apertar(botao);
+  };
+  await esperar(1500);
+  await escrever(DEMONSTRACAO, 120, vez);
+  await esperar(300);
+  await tocar(carimbar);
+  await perguntar(DEMONSTRACAO, { ritmo: DE_FILME });
+  await esperar(1900);
+  const botao = document.querySelector<HTMLButtonElement>(".copiar-mensagem")!;
+  await tocar(botao);
+  botao.click();
+}
+
+if (location.hash === "#english") location.replace("/?lang=en");
+else if (filme) void filmar();
+else if (!abrirPeloEndereco()) void document.fonts.ready.then(demonstrar);

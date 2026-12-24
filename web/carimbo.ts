@@ -4,6 +4,9 @@
  * Tudo desenhado aqui, sem imagem. A tinta falha por um ruído (feTurbulence) que muda de semente a
  * cada batida, então nenhuma sai igual à outra, como no balcão.
  */
+import { calmo } from "./dom.ts";
+import { filme } from "./relogio.ts";
+
 const SVG = "http://www.w3.org/2000/svg";
 
 export type Tinta = "verde" | "azul" | "vermelho" | "roxo" | "cinza";
@@ -46,7 +49,7 @@ function ajustar(svg: SVGSVGElement): void {
   const curta = palavra.dataset.curta === "sim";
   const corpo = Math.min(curta ? 62 : 80, (agora * 264) / largura);
   palavra.setAttribute("font-size", corpo.toFixed(1));
-  palavra.setAttribute("y", (curta ? 66 : 56 + corpo * 0.36).toFixed(1));
+  palavra.setAttribute("y", (Number(palavra.dataset.desce) + (curta ? 66 : 56 + corpo * 0.36)).toFixed(1));
 }
 
 /** A marca de tinta. `semente` muda onde a borracha não pegou. */
@@ -54,7 +57,9 @@ export function marca(carimbo: string, linhaDeBaixo: string, semente: number): S
   const id = `tinta-${++batidas}`;
   const cor = TINTAS[tintaDe(carimbo)];
   const [grande, pequena] = carimbo.includes(", ") ? (carimbo.split(", ") as [string, string]) : [carimbo, ""];
-  const principal: Record<string, string | number> = { class: "palavra-do-carimbo", "data-curta": pequena ? "sim" : "nao" };
+  // sem a linha miúda embaixo, as palavras descem para o meio da moldura
+  const desce = linhaDeBaixo ? 0 : pequena ? 6 : 10;
+  const principal: Record<string, string | number> = { class: "palavra-do-carimbo", "data-curta": pequena ? "sim" : "nao", "data-desce": desce };
   const filtro = no("filter", { id, x: "-6%", y: "-14%", width: "112%", height: "128%", "color-interpolation-filters": "sRGB" }, [
     no("feTurbulence", { type: "fractalNoise", baseFrequency: "0.035 0.05", numOctaves: 2, seed: semente, result: "mancha" }),
     no("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: 2, seed: semente + 7, result: "grao" }),
@@ -70,14 +75,13 @@ export function marca(carimbo: string, linhaDeBaixo: string, semente: number): S
     no("text", { x: 160, y, "text-anchor": "middle", "font-size": tamanho, "font-weight": peso, fill: cor, ...extra }, [conteudo]);
 
   const conteudo = pequena
-    ? [texto(grande, 66, 62, 900, principal), no("rect", { x: 52, y: 75, width: 216, height: 25, rx: 3, fill: cor }), texto(pequena, 94.5, 21, 800, { fill: "#fff", "letter-spacing": "0.08em" })]
-    : [texto(grande, 78, 60, 900, principal)];
+    ? [texto(grande, 66 + desce, 62, 900, principal), no("rect", { x: 52, y: 75 + desce, width: 216, height: 25, rx: 3, fill: cor })]
+    : [texto(grande, 78 + desce, 60, 900, principal)];
   // o vazado do "com regra" tem que ser papel, não tinta branca
   const mascara = no("mask", { id: `${id}-m` }, [
     no("rect", { x: -20, y: -20, width: 360, height: 180, fill: "#fff" }),
-    ...(pequena ? [no("text", { x: 160, y: 94.5, "text-anchor": "middle", "font-size": 21, "font-weight": 800, fill: "#000", "letter-spacing": "0.08em" }, [pequena])] : []),
+    ...(pequena ? [no("text", { x: 160, y: 94.5 + desce, "text-anchor": "middle", "font-size": 21, "font-weight": 800, fill: "#000", "letter-spacing": "0.08em" }, [pequena])] : []),
   ]);
-  if (pequena) conteudo.pop();
 
   const svg = no("svg", { viewBox: "0 0 320 132", role: "img", "aria-label": `Carimbo: ${carimbo.toLowerCase()}` }, [
     no("defs", {}, [filtro, mascara]),
@@ -89,7 +93,7 @@ export function marca(carimbo: string, linhaDeBaixo: string, semente: number): S
       ]),
     ]),
     // data e número de regra não podem falhar: letra pequena sai limpa
-    texto(linhaDeBaixo, 113, 14, 750, { "letter-spacing": "0.05em" }),
+    ...(linhaDeBaixo ? [texto(linhaDeBaixo, 113, 14, 750, { "letter-spacing": "0.05em" })] : []),
   ]);
   return svg;
 }
@@ -133,16 +137,17 @@ export interface Batida {
 
 const SUBIDA = 320;
 const SAIDA = "cubic-bezier(.45,0,.75,.55)";
-const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** no filme, toda tomada sai igual */
+const sorte = () => (filme ? 0.45 : Math.random());
 
 /** Traz o carimbo, bate, treme o papel e deixa a tinta. */
 export function bater(area: HTMLElement, papel: HTMLElement, carimbo: string, linhaDeBaixo: string): Batida {
   area.querySelectorAll(".batida, .mao").forEach((e) => e.remove());
-  const angulo = -9 + Math.random() * 6;
+  const angulo = -8 + sorte() * 5;
   const tinta = document.createElement("div");
   tinta.className = "batida";
   tinta.style.rotate = `${angulo.toFixed(1)}deg`;
-  const svg = marca(carimbo, linhaDeBaixo, 1 + Math.floor(Math.random() * 900));
+  const svg = marca(carimbo, linhaDeBaixo, 1 + Math.floor(sorte() * 900));
   tinta.append(svg);
   area.append(tinta);
   ajustar(svg);
